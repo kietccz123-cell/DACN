@@ -1,0 +1,883 @@
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+
+<!DOCTYPE html>
+<html lang="vi" style="scroll-behavior: smooth;">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - HOTEL VIENIE</title>
+    
+    <!-- Fonts chuẩn UI/UX Công nghệ (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root { 
+            /* BẢNG MÀU CHUẨN TRAVELOKA / OTA */
+            --traveloka-blue: #0194F3; 
+            --traveloka-hover: #007CE8;
+            --text-dark: #1C2024;
+            --bg-gray: #F7F9FA;
+            --white: #FFFFFF;
+            --border-light: #E1E8ED;
+            
+            --gold: var(--traveloka-blue);       
+            --charcoal: var(--text-dark);        
+            --ivory: var(--bg-gray);             
+            --deep-red: var(--traveloka-blue);   
+            --sand: #F0F5FA;                     
+            --line: var(--border-light);
+            --sage: #10B981;                     
+            --surface: var(--white);
+
+            --bg-about: var(--white);
+            --bg-service: var(--white);
+            --bg-event: var(--white);
+            --bg-booking: var(--white);
+            --bg-recruit: var(--white);
+            --bg-contact: var(--white);          
+        }
+
+        /* ĐỒNG BỘ MÀU NỀN & CHỮ TOÀN HỆ THỐNG KHI BẬT DARK MODE */
+        body.dark-theme .bg-white,
+        body.dark-theme .card,
+        body.dark-theme .card-body,
+        body.dark-theme .modal-content,
+        body.dark-theme .selection-card,
+        body.dark-theme .service-item,
+        body.dark-theme .booking-card-wrapper [style*="#ffffff"],
+        body.dark-theme .booking-card-wrapper [style*="#FAFAFA"] {
+            background-color: var(--surface) !important;
+            color: var(--charcoal) !important;
+            border-color: var(--line) !important;
+        }
+
+        body.dark-theme .bg-light,
+        body.dark-theme .table-light,
+        body.dark-theme .table thead th,
+        body.dark-theme .btn-light,
+        body.dark-theme .input-group-text,
+        body.dark-theme .form-control,
+        body.dark-theme .form-select,
+        body.dark-theme .luxury-input,
+        body.dark-theme .booking-card-wrapper [style*="#fcfcfc"] {
+            background-color: #0F172A !important;
+            color: #F8FAFC !important;
+            border-color: var(--line) !important;
+        }
+
+        body.dark-theme .form-control::placeholder {
+            color: #64748B !important;
+        }
+
+        body.dark-theme .border,
+        body.dark-theme .border-top,
+        body.dark-theme .border-bottom,
+        body.dark-theme .border-end,
+        body.dark-theme .border-start,
+        body.dark-theme .table,
+        body.dark-theme .table td,
+        body.dark-theme .table th {
+            border-color: var(--line) !important;
+            color: var(--charcoal) !important;
+        }
+
+        body.dark-theme h1,
+        body.dark-theme h2,
+        body.dark-theme h3,
+        body.dark-theme h4,
+        body.dark-theme h5,
+        body.dark-theme h6,
+        body.dark-theme .luxury-title,
+        body.dark-theme .luxury-heading,
+        body.dark-theme .text-dark:not(.badge):not(.btn) {
+            color: #F8FAFC !important;
+        }
+
+        body.dark-theme .badge.bg-warning.text-dark,
+        body.dark-theme .badge.bg-info.text-dark,
+        body.dark-theme .btn-outline-warning.text-dark {
+            color: #0F172A !important;
+        }
+
+        body.dark-theme .btn-outline-warning.text-dark {
+            background-color: #F59E0B !important;
+            border-color: #F59E0B !important;
+        }
+
+        body.dark-theme .text-muted,
+        body.dark-theme .text-secondary {
+            color: #94A3B8 !important;
+        }
+
+        body.dark-theme .booking-card-wrapper [style*="linear-gradient"] {
+            background: #0F172A !important;
+            border-color: #D4AF37 !important;
+        }
+
+        /* DARK MODE */
+        body.dark-theme { 
+            --traveloka-blue: #3EABFA;
+            --text-dark: #F8FAFC;
+            --bg-gray: #0F172A;
+            --white: #1E293B;
+            --border-light: #334155;
+            
+            --gold: var(--traveloka-blue);
+            --charcoal: var(--text-dark);
+            --ivory: var(--bg-gray);
+            --deep-red: var(--traveloka-blue);
+            --sand: #334155;
+            --line: var(--border-light);
+            --sage: #10B981;
+            --surface: var(--white);
+
+            --bg-about: var(--white);
+            --bg-service: var(--bg-gray);
+            --bg-event: var(--white);
+            --bg-booking: var(--bg-gray);
+            --bg-recruit: var(--white);
+            --bg-contact: var(--white);
+        }
+
+        /* ĐỒNG BỘ MÀU NỀN & CHỮ TOÀN HỆ THỐNG KHI BẬT DARK MODE */
+        body.dark-theme .bg-white,
+        body.dark-theme .card,
+        body.dark-theme .card-body,
+        body.dark-theme .modal-content,
+        body.dark-theme .selection-card,
+        body.dark-theme .service-item,
+        body.dark-theme .booking-card-wrapper [style*="#ffffff"],
+        body.dark-theme .booking-card-wrapper [style*="#FAFAFA"] {
+            background-color: var(--surface) !important;
+            color: var(--charcoal) !important;
+            border-color: var(--line) !important;
+        }
+
+        body.dark-theme .bg-light,
+        body.dark-theme .table-light,
+        body.dark-theme .table thead th,
+        body.dark-theme .btn-light,
+        body.dark-theme .input-group-text,
+        body.dark-theme .form-control,
+        body.dark-theme .form-select,
+        body.dark-theme .luxury-input,
+        body.dark-theme .booking-card-wrapper [style*="#fcfcfc"] {
+            background-color: #0F172A !important;
+            color: #F8FAFC !important;
+            border-color: var(--line) !important;
+        }
+
+        body.dark-theme .form-control::placeholder {
+            color: #64748B !important;
+        }
+
+        body.dark-theme .border,
+        body.dark-theme .border-top,
+        body.dark-theme .border-bottom,
+        body.dark-theme .border-end,
+        body.dark-theme .border-start,
+        body.dark-theme .table,
+        body.dark-theme .table td,
+        body.dark-theme .table th {
+            border-color: var(--line) !important;
+            color: var(--charcoal) !important;
+        }
+
+        body.dark-theme h1,
+        body.dark-theme h2,
+        body.dark-theme h3,
+        body.dark-theme h4,
+        body.dark-theme h5,
+        body.dark-theme h6,
+        body.dark-theme .luxury-title,
+        body.dark-theme .luxury-heading,
+        body.dark-theme .text-dark:not(.badge):not(.btn) {
+            color: #F8FAFC !important;
+        }
+
+        body.dark-theme .badge.bg-warning.text-dark,
+        body.dark-theme .badge.bg-info.text-dark,
+        body.dark-theme .btn-outline-warning.text-dark {
+            color: #0F172A !important;
+        }
+
+        body.dark-theme .btn-outline-warning.text-dark {
+            background-color: #F59E0B !important;
+            border-color: #F59E0B !important;
+        }
+
+        body.dark-theme .text-muted,
+        body.dark-theme .text-secondary {
+            color: #94A3B8 !important;
+        }
+
+        body.dark-theme .booking-card-wrapper [style*="linear-gradient"] {
+            background: #0F172A !important;
+            border-color: #D4AF37 !important;
+        }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            font-size: 15px;
+            line-height: 1.5;
+            background-color: var(--ivory); 
+            color: var(--charcoal); 
+            padding-top: 70px;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6, .navbar-brand, .luxury-font { 
+            font-family: 'Inter', sans-serif; 
+            font-weight: 700;
+        }
+
+        section, div[id$="-section"] {
+            scroll-margin-top: 70px; 
+            padding: 60px 0;
+            display: block;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .py-huge {
+            padding-top: 60px !important;
+            padding-bottom: 60px !important;
+        }
+        
+        /* NAVBAR */
+        .navbar { 
+            position: fixed !important; 
+            top: 0; 
+            width: 100%; 
+            z-index: 1050; 
+            background: var(--surface) !important; 
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04); 
+            min-height: 70px;
+        }
+        
+        .navbar-brand { 
+            color: var(--traveloka-blue) !important; 
+            font-size: 1.5rem; 
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-link { 
+            font-weight: 600; 
+            font-size: 0.95rem; 
+            color: var(--charcoal) !important; 
+            border-radius: 6px;
+            padding: 8px 12px !important;
+            margin: 0 2px;
+            white-space: nowrap; 
+            transition: all 0.2s;
+        }
+        
+        .nav-link:hover, .nav-item.dropdown:hover .nav-link { 
+            background-color: var(--sand);
+            color: var(--traveloka-blue) !important;
+        }
+
+        .dropdown-menu { 
+            border: 1px solid var(--line); 
+            border-radius: 8px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08); 
+            background: var(--surface); 
+            margin-top: 4px; 
+            padding: 8px;
+        }
+        
+        .dropdown-item { 
+            color: var(--charcoal); 
+            font-size: 0.95rem; 
+            padding: 8px 14px; 
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        
+        .dropdown-item:hover { 
+            background: var(--sand); 
+            color: var(--traveloka-blue); 
+        }
+        
+        .badge-user { 
+            background: var(--sand); 
+            color: var(--charcoal); 
+            padding: 6px 14px; 
+            border-radius: 6px; 
+            font-weight: 600; 
+            border: 1px solid var(--line);
+        }
+
+        .btn-booking { 
+            background-color: var(--traveloka-blue) !important; 
+            color: #ffffff !important; 
+            border-radius: 6px !important; 
+            font-weight: 600; 
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 20px !important;
+            white-space: nowrap; 
+            border: none;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-booking:hover { background-color: var(--traveloka-hover) !important; }
+
+        @@media (min-width: 992px) {
+            .user-hover-dropdown {
+                position: relative;
+            }
+            .user-hover-dropdown:hover > .dropdown-menu {
+                display: block;
+                margin-top: 0;
+                right: 0;
+                left: auto;
+            }
+        }
+
+        .nav-item .btn-outline-secondary {
+            border: 1px solid var(--line) !important;
+            color: var(--charcoal) !important;
+            background: var(--surface) !important;
+            min-width: 40px;
+            min-height: 40px;
+            border-radius: 6px !important;
+            transition: all 0.2s;
+        }
+        .nav-item .btn-outline-secondary:hover {
+            background: var(--sand) !important;
+            color: var(--traveloka-blue) !important;
+        }
+
+        /* FOOTER */
+        footer { 
+            background: var(--surface); 
+            color: var(--charcoal) !important; 
+            padding: 40px 0 20px 0; 
+            border-top: 1px solid var(--line);
+        }
+        footer h2 { color: var(--traveloka-blue); font-size: 1.5rem; }
+        .social-link { 
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 40px; min-height: 40px;
+            text-decoration: none !important; color: var(--charcoal) !important;
+            background: var(--ivory); border-radius: 50%; margin: 0 5px;
+            transition: all 0.2s;
+        }
+        .social-link:hover { color: var(--white) !important; background: var(--traveloka-blue); transform: translateY(-2px); }
+
+        .section-about { background: var(--bg-about); }
+        .section-service { background: var(--ivory); border-bottom: none; }
+        .section-event { background: var(--bg-event); }
+        .section-booking { background: var(--ivory); border-bottom: none; }
+        .section-recruit { background: var(--bg-recruit); }
+        .section-contact { background: var(--bg-contact); color: var(--charcoal) !important; }
+        .section-contact p, .section-contact h1, .section-contact h2 { color: inherit !important; }
+
+        /* KHUNG CHATBOT NÂNG CẤP */
+        #chat-toggle-btn {
+            background-color: var(--traveloka-blue) !important;
+            min-width: 56px !important;
+            min-height: 56px !important;
+            box-shadow: 0 6px 16px rgba(1, 148, 243, 0.3) !important;
+            transition: transform 0.2s;
+        }
+        #chat-toggle-btn:hover { transform: scale(1.05); }
+
+        #chatbot-window {
+            background: var(--ivory) !important;
+            border-radius: 12px !important;
+            border: 1px solid var(--line) !important;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+            width: min(380px, 100vw - 32px) !important;
+            bottom: 24px !important;
+            right: max(16px, calc(24px - (100vw - 100%))) !important;
+        }
+
+        #chatbot-window > div:first-child {
+            background-color: var(--traveloka-blue) !important;
+            color: #ffffff !important;
+            border-radius: 11px 11px 0 0;
+            padding: 14px 16px !important;
+        }
+
+        #chat-close-btn {
+            min-width: 28px; min-height: 28px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 4px; transition: background 0.2s;
+        }
+        #chat-close-btn:hover { background: rgba(255,255,255,0.2) !important; }
+
+        /* CUSTOM SCROLLBAR CHO TOÀN BỘ CHATBOT */
+        #messages::-webkit-scrollbar, .quick-replies-wrapper::-webkit-scrollbar { height: 6px; width: 6px; }
+        #messages::-webkit-scrollbar-track, .quick-replies-wrapper::-webkit-scrollbar-track { background: transparent; }
+        #messages::-webkit-scrollbar-thumb, .quick-replies-wrapper::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        #messages::-webkit-scrollbar-thumb:hover, .quick-replies-wrapper::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        body.dark-theme #messages::-webkit-scrollbar-thumb, body.dark-theme .quick-replies-wrapper::-webkit-scrollbar-thumb { background: #475569; }
+
+        .quick-replies-wrapper {
+            display: flex; overflow-x: auto; gap: 8px; padding: 10px 12px; 
+            background: var(--surface); border-top: 1px solid var(--line); 
+        }
+        .quick-reply-chip {
+            white-space: nowrap; background: var(--surface); border: 1px solid var(--line); 
+            color: var(--charcoal); padding: 6px 12px; border-radius: 16px; 
+            font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+        }
+        .quick-reply-chip:hover { background: var(--sand); border-color: var(--traveloka-blue); color: var(--traveloka-blue); }
+
+        #input {
+            background: var(--surface); color: var(--charcoal);
+            border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px;
+        }
+        #input:focus { border-color: var(--traveloka-blue); box-shadow: 0 0 0 2px rgba(1,148,243,0.1); outline: none; }
+        
+        #chatbot-window .btn-dark {
+            background: var(--traveloka-blue) !important; border: none !important;
+            border-radius: 6px !important; width: 44px; height: 44px;
+            display: flex; align-items: center; justify-content: center; margin-left: 8px;
+            transition: background 0.2s;
+        }
+        #chatbot-window .btn-dark:hover { background: var(--traveloka-hover) !important; }
+
+        #messages > div { font-family: 'Inter', sans-serif; box-shadow: none !important; font-size: 14px !important; }
+        
+        #messages > div[style*="flex-start"] {
+            background-color: var(--surface) !important;
+            color: var(--charcoal) !important;
+            border: 1px solid var(--line) !important;
+            border-radius: 8px 8px 8px 0 !important;
+        }
+        
+        #messages > div[style*="flex-end"] {
+            background-color: var(--traveloka-blue) !important;
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: 8px 8px 0 8px !important;
+        }
+
+        #messages > div[style*="#ffebee"] { background-color: #FEF2F2 !important; color: #DC2626 !important; border: 1px solid #FCA5A5 !important; }
+        #messages > div[style*="italic"] { color: var(--charcoal) !important; opacity: 0.6; background: transparent !important; border: none !important; }
+
+        .room-cards-container { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; width: 100%; }
+        .room-card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .room-card-img-wrap { position: relative; width: 100%; height: 130px; background: var(--ivory); }
+        .room-card-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .room-card-badge { position: absolute; top: 8px; right: 8px; background: var(--sage); color: #fff; font-size: 11px; padding: 4px 8px; border-radius: 4px; font-weight: 600; }
+        .room-card-body { padding: 12px; }
+        .room-card-type { font-weight: 700; font-size: 15px; color: var(--charcoal); }
+        .room-card-price { font-size: 15px; color: #FF5E1F; font-weight: 700; } 
+        .room-card-total { font-size: 12px; color: var(--charcoal); opacity: 0.6; margin-top: 2px; }
+        .room-card-reason { font-size: 12px; color: var(--charcoal); background: var(--ivory); padding: 6px 10px; border-radius: 6px; margin-top: 10px; font-weight: 500; }
+        .btn-booking-card { background: var(--traveloka-blue) !important; color: #fff !important; font-weight: 600; border-radius: 6px; padding: 8px 12px; font-size: 13px; text-decoration: none; display: flex; align-items: center; justify-content: center; border: none; margin-top: 10px; width: 100%; transition: background 0.2s;}
+        .btn-booking-card:hover { background: var(--traveloka-hover) !important; }
+
+        font, font font, [class*="goog"] { font-family: inherit !important; color: inherit !important; background: transparent !important; }
+        .VIpgJd-ZVi9od-ORHb-OEVmcd, .goog-te-banner-frame, #goog-gt-tt, .skiptranslate { display: none !important; }
+        body { top: 0 !important; }
+
+        @@media (max-width: 991px) {
+            .navbar-collapse { background: var(--surface); padding: 16px; border-radius: 8px; border: 1px solid var(--line); margin-top: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg">
+            <div class="container-fluid px-lg-5">
+                <a class="navbar-brand notranslate" asp-controller="Home" asp-action="Index">
+                    HOTEL VIENIE
+                </a>
+                
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse" id="mainMenu">
+                    <ul class="navbar-nav mx-auto">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Home/Index#about-section">Giới thiệu</a></li>
+                        
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="serviceMenu" data-bs-toggle="dropdown">Dịch vụ</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/Home/Index#service-section">Tiện nghi phòng nghỉ</a></li>
+                                <li><a class="dropdown-item" href="/Home/Index#service-section">Bữa sáng & Nước giải khát</a></li>
+                                <li><a class="dropdown-item" href="/Home/Index#service-section">Bãi giữ xe & WiFi miễn phí</a></li>
+                            </ul>
+                        </li>
+                        
+                        <li class="nav-item"><a class="nav-link" href="/Home/Index#booking-section">Phòng & Bảng giá</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Home/Index#recruit-section">Tuyển dụng</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Home/Index#review-section">Đánh giá</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Home/Index#contact-section">Hỗ trợ</a></li>
+
+                        @{
+                            var userRole = HttpContextAccessor.HttpContext?.Session.GetString("Role");
+                            var username = HttpContextAccessor.HttpContext?.Session.GetString("Username");
+                        }
+
+                        @if (userRole == "Admin") {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle fw-bold text-danger" href="#" data-bs-toggle="dropdown">
+                                    <i class="bi bi-gear-fill me-1"></i>Hệ thống
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Rooms">Quản lý Phòng</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Users">Quản lý Người dùng</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Bookings">Quản lý Đơn hàng</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Vouchers" asp-action="Index">Quản lý Voucher</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Recruitments">Quản lý Tuyển dụng</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item fw-bold" style="color: var(--traveloka-blue)" asp-controller="Admin" asp-action="Reports">Báo cáo Doanh thu</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav align-items-center gap-2">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center p-0" href="#" id="languageMenu" data-bs-toggle="dropdown" aria-expanded="false" style="border: none;">
+                                <button class="btn btn-outline-secondary d-flex align-items-center justify-content-center" aria-label="Language" title="Đổi ngôn ngữ">
+                                    <i class="bi bi-globe2 fs-5"></i>
+                                </button>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="languageMenu">
+                                <li><a class="dropdown-item notranslate" onclick="changeLanguage('vi')">🇻🇳 Tiếng Việt</a></li>
+                                <li><a class="dropdown-item notranslate" onclick="changeLanguage('en')">🇬🇧 English</a></li>
+                                <li><a class="dropdown-item notranslate" onclick="changeLanguage('ko')">🇰🇷 한국어 (Korean)</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item d-flex align-items-center">
+                            <button id="darkModeToggle" class="btn btn-outline-secondary d-flex align-items-center justify-content-center" aria-label="Toggle Dark Mode" title="Giao diện tối/sáng">
+                                <i id="themeIcon" class="bi bi-moon-fill fs-5"></i>
+                            </button>
+                        </li>
+
+                        @if (username != null) {
+                            <li class="nav-item dropdown user-hover-dropdown ms-2">
+                                <a class="nav-link btn-booking dropdown-toggle d-flex align-items-center gap-2" href="#" id="userAccountMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle fs-5"></i>
+                                    <span class="notranslate">@username</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-lg" aria-labelledby="userAccountMenu" style="min-width: 250px;">
+                                    <li class="px-3 py-2 border-bottom mb-1">
+                                        <small class="text-muted d-block">Tài khoản đang đăng nhập</small>
+                                        <span class="fw-bold notranslate" style="color: var(--traveloka-blue);">@username</span>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="/Home/Index#booking-section">
+                                            <i class="bi bi-search text-primary"></i>
+                                            <span>Tìm phòng ngay</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2 py-2" asp-controller="Booking" asp-action="MyHistory">
+                                            <i class="bi bi-calendar2-check text-success"></i>
+                                            <span>Lịch sử đặt phòng & Thanh toán</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="/Home/Index#review-section">
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                            <span>Đánh giá khách sạn</span>
+                                        </a>
+                                    </li>
+                                    @if (userRole == "Admin") {
+                                        <li>
+                                            <a class="dropdown-item d-flex align-items-center gap-2 py-2" asp-controller="Vouchers" asp-action="Index">
+                                                <i class="bi bi-ticket-perforated text-info"></i>
+                                                <span>Quản lý Voucher ưu đãi</span>
+                                            </a>
+                                        </li>
+                                    }
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger fw-bold" asp-controller="User" asp-action="Logout">
+                                            <i class="bi bi-box-arrow-right"></i>
+                                            <span>Đăng xuất</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        } else {
+                            <li class="nav-item ms-2">
+                                <a class="nav-link btn-booking" href="/Home/Index#booking-section">Tìm phòng ngay</a>
+                            </li>
+                            <li class="nav-item ms-2">
+                                <a class="nav-link fs-5 p-2" asp-controller="User" asp-action="Login" title="Đăng nhập"><i class="bi bi-person-circle"></i></a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <footer class="mt-0">
+        <div class="container text-center">
+            <h2 class="mb-3 notranslate fw-bold">HOTEL VIENIE</h2>
+            <p class="mb-4">Đặt phòng khách sạn nhanh chóng, tiện lợi và an toàn.</p>
+            <div class="py-2 d-flex justify-content-center">
+                <a href="https://www.facebook.com/tranquockiet.ho" target="_blank" class="social-link fs-5" aria-label="Facebook" title="Fanpage Facebook"><i class="bi bi-facebook"></i></a>
+                <a href="https://www.youtube.com/c/HotelVienie" target="_blank" class="social-link fs-5" aria-label="YouTube" title="Kênh YouTube"><i class="bi bi-youtube"></i></a>
+            </div>
+            <p class="small mt-3 text-muted">&copy; @DateTime.Now.Year Hotel Vienie. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <div id="google_translate_element"></div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- GIAO DIỆN CHATBOT -->
+    <button id="chat-toggle-btn" class="btn rounded-circle d-flex align-items-center justify-content-center" style="position:fixed; bottom:25px; right:25px; color: white; z-index: 1050; border: none;"><i class="bi bi-chat-dots-fill fs-3"></i></button>
+
+    <div id="chatbot-window" style="display: none; position:fixed; padding:0; z-index: 1050; overflow: hidden;">
+        <div style="font-weight: 600; font-size: 1rem; display: flex; justify-content: space-between; align-items: center;">
+            <span class="notranslate"><i class="bi bi-robot me-2"></i> Trợ lý ảo Vienie</span>
+            <button id="chat-close-btn" style="background: none; border: none; color: white; cursor: pointer;" aria-label="Close Chat"><i class="bi bi-x-lg"></i></button>
+        </div>
+        
+        <div style="padding: 16px; padding-bottom: 0;">
+            <div id="messages" style="height:380px; overflow-y:auto; overflow-x:hidden; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px; padding-right: 4px;">
+                <div style="align-self: flex-start; padding: 10px 14px;">
+                    <b class="notranslate mb-1 d-block">Trợ lý ảo:</b> 
+                    @if (!string.IsNullOrEmpty(HttpContextAccessor.HttpContext?.Session.GetString("Username")))
+                    {
+                        <span>Xin chào <strong class="notranslate">@HttpContextAccessor.HttpContext?.Session.GetString("Username")</strong>. Tôi có thể giúp gì cho bạn?</span>
+                    }
+                    else
+                    {
+                        <span>Xin chào. Bạn cần hỗ trợ thông tin gì về việc đặt phòng?</span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-replies-wrapper">
+            <button class="quick-reply-chip" onclick="handleQuickReply('hoan_tien')">Hủy phòng</button>
+            <button class="quick-reply-chip" onclick="handleQuickReply('gio_giac')">Giờ nhận/trả</button>
+            <button class="quick-reply-chip" onclick="handleQuickReply('thanh_toan')">Thanh toán</button>
+            <button class="quick-reply-chip" onclick="handleQuickReply('lien_he')">Liên hệ CSKH</button>
+        </div>
+
+        <div style="padding: 12px; background: var(--surface); border-top: 1px solid var(--line);">
+            <div class="input-group">
+                <input id="input" class="form-control" placeholder="Nhập câu hỏi..."/>
+                <button class="btn btn-dark" onclick="sendMessage()" aria-label="Send"><i class="bi bi-send-fill"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT NGÔN NGỮ & THEME -->
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({ pageLanguage: 'vi', includedLanguages: 'vi,en,ko' }, 'google_translate_element');
+        }
+        function changeLanguage(langCode) {
+            document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+            document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=localhost;";
+            document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + location.hostname + ";";
+            if (langCode !== 'vi') {
+                document.cookie = "googtrans=/vi/" + langCode + "; path=/;";
+                document.cookie = "googtrans=/vi/" + langCode + "; path=/; domain=localhost;";
+                document.cookie = "googtrans=/vi/" + langCode + "; path=/; domain=" + location.hostname + ";";
+            }
+            location.reload();
+        }
+    </script>
+    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <script>
+        const darkModeBtn = document.getElementById('darkModeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        
+        function updateThemeIcon(isDark) {
+            if (isDark) {
+                themeIcon.classList.replace('bi-moon-fill', 'bi-sun-fill');
+                themeIcon.style.color = 'inherit';
+            } else {
+                themeIcon.classList.replace('bi-sun-fill', 'bi-moon-fill');
+                themeIcon.style.color = 'inherit';
+            }
+        }
+
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+            updateThemeIcon(true);
+        }
+
+        darkModeBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            updateThemeIcon(isDark);
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+
+        const chatToggleBtn = document.getElementById('chat-toggle-btn');
+        const chatbotWindow = document.getElementById('chatbot-window');
+        const chatCloseBtn = document.getElementById('chat-close-btn');
+
+        chatToggleBtn.addEventListener('click', () => { chatbotWindow.style.display = 'block'; chatToggleBtn.style.display = 'none'; });
+        chatCloseBtn.addEventListener('click', () => { chatbotWindow.style.display = 'none'; chatToggleBtn.style.display = 'flex'; });
+
+        document.getElementById("input").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") { event.preventDefault(); sendMessage(); }
+        });
+
+        function handleQuickReply(type) {
+            let messagesDiv = document.getElementById("messages");
+            let userText = "";
+            let botReply = "";
+
+            if (type === 'hoan_tien') {
+                userText = "Chính sách hủy phòng?";
+                botReply = "Hủy miễn phí trước 24 giờ. Tiền hoàn lại qua tài khoản trong 3-5 ngày làm việc.";
+            } else if (type === 'gio_giac') {
+                userText = "Giờ nhận và trả phòng?";
+                botReply = "Nhận phòng (Check-in) từ <b>14:00</b>. Trả phòng (Check-out) trước <b>12:00</b>.";
+            } else if (type === 'thanh_toan') {
+                userText = "Hình thức thanh toán?";
+                botReply = "Hỗ trợ thanh toán qua cổng <b>VNPay</b> hoặc thanh toán tại quầy khi nhận phòng.";
+            } else if (type === 'lien_he') {
+                userText = "Liên hệ nhân viên";
+                botReply = "Vui lòng liên hệ tổng đài CSKH: <b>1900 8668</b> (24/7).";
+            }
+
+            messagesDiv.innerHTML += `<div style="align-self: flex-end; padding: 10px 14px; margin-left: 20px;"><b class="notranslate mb-1 d-block">Bạn:</b> ${userText}</div>`;
+            messagesDiv.innerHTML += `<div style="align-self: flex-start; padding: 10px 14px; margin-right: 20px;"><b class="notranslate mb-1 d-block">Trợ lý ảo:</b> ${botReply}</div>`;
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        const chatSessionId = 'session-' + Date.now() + '-' + Math.random().toString(36).substring(2, 9);
+
+        function formatPrice(price) {
+            if (!price && price !== 0) return '';
+            return Number(price).toLocaleString('vi-VN') + 'đ';
+        }
+
+        function getRoomImage(roomType, imagePath) {
+            if (imagePath && imagePath.trim().length > 0) return imagePath;
+            const type = (roomType || "").toLowerCase();
+            if (type.includes("deluxe")) return "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80";
+            if (type.includes("vip") || type.includes("suite")) return "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=800&q=80";
+            return "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80";
+        }
+
+        function renderRoomCards(cards) {
+            if (!cards || cards.length === 0) return '';
+            let html = '<div class="room-cards-container">';
+            for (const card of cards) {
+                const imgSrc = getRoomImage(card.roomType, card.imagePath);
+                const pricePerNightStr = card.pricePerNight ? formatPrice(card.pricePerNight) : '';
+                const hasPriceChange = card.originalPrice && card.originalPrice !== card.pricePerNight;
+                const origPriceStr = hasPriceChange ? formatPrice(card.originalPrice) : '';
+                const pct = Number(card.priceChangePercent || 0);
+                const pctText = card.priceChangeText || (pct > 0 ? '+' + pct + '%' : (pct < 0 ? pct + '%' : ''));
+                const pctBadgeColor = pct < 0 ? '#10B981' : '#EF4444';
+                const totalStr = (card.total && card.total !== card.pricePerNight) ? `Tổng: ${formatPrice(card.total)}` : '';
+                const reasonStr = card.reason ? card.reason : 'Phù hợp yêu cầu';
+                const bookUrl = card.roomId && card.roomId > 0
+                    ? `/Booking/BookNow/${card.roomId}`
+                    : `/Home/SelectRoom?roomType=${encodeURIComponent(card.roomType || '')}`;
+
+                html += `
+                <div class="room-card">
+                    <div class="room-card-img-wrap">
+                        <img class="room-card-img" src="${imgSrc}" alt="${card.roomType || 'Phòng'}" onerror="this.src='https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80'" />
+                        ${pctText ? `<span style="position:absolute; top:8px; left:8px; background:${pctBadgeColor}; color:#fff; font-size:11px; padding:4px 8px; border-radius:4px; font-weight:700;">${pctText}</span>` : ''}
+                        <span class="room-card-badge">Còn trống</span>
+                    </div>
+                    <div class="room-card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="room-card-type">${card.roomType || 'Phòng Standard'}</span>
+                            <div class="text-end">
+                                ${origPriceStr ? `<del style="font-size:12px; color:#94a3b8; margin-right:4px;">${origPriceStr}</del>` : ''}
+                                <span class="room-card-price">${pricePerNightStr}</span>
+                                ${pctText ? `<span style="background:${pctBadgeColor}; color:#fff; font-size:11px; padding:2px 6px; border-radius:4px; font-weight:700; margin-left:4px;">${pctText}</span>` : ''}
+                            </div>
+                        </div>
+                        ${totalStr ? `<div class="room-card-total">${totalStr}</div>` : ''}
+                        <div class="room-card-reason">${reasonStr}</div>
+                        <a href="${bookUrl}" class="btn btn-sm btn-booking-card">Chọn phòng</a>
+                    </div>
+                </div>`;
+            }
+            html += '</div>';
+            return html;
+        }
+
+        async function sendMessage() {
+            let input = document.getElementById("input");
+            let message = input.value.trim();
+            let messagesDiv = document.getElementById("messages");
+            if (!message) return;
+            
+            messagesDiv.innerHTML += `<div style="align-self: flex-end; padding: 10px 14px; margin-left: 20px;"><b class="notranslate mb-1 d-block">Bạn:</b> ${message}</div>`;
+            input.value = "";
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+            let typingId = "typing-" + Date.now();
+            messagesDiv.innerHTML += `<div id="${typingId}" style="align-self: flex-start; font-style: italic; margin-top: 4px; padding: 0 14px;">Đang xử lý...</div>`;
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+            try {
+                const response = await fetch("/Chatbot/Ask", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: message, sessionId: chatSessionId })
+                });
+
+                const data = await response.json();
+                document.getElementById(typingId)?.remove();
+
+                if (!response.ok) {
+                    messagesDiv.innerHTML += `<div style="align-self: flex-start; padding: 10px 14px; font-size: 14px;"><b>Hệ thống:</b> ${data.reply || 'Có lỗi xảy ra, vui lòng thử lại.'}</div>`;
+                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                    return;
+                }
+
+                let botReply = data.reply || '';
+                const match = botReply.match(/KIEM_TRA_PHONG[:\s]*([^|\]]+)\|([^\]]+)/);
+
+                if (match) {
+                    const checkIn = match[1].replace(/[^0-9\-]/g, "");
+                    const checkOut = match[2].replace(/[^0-9\-]/g, "");
+                    messagesDiv.innerHTML += `<div style="align-self: flex-start; padding: 10px 14px; margin-right: 20px;">
+                        <b class="notranslate mb-1 d-block">Trợ lý ảo:</b> Đang chuyển đến trang tìm kiếm phòng từ <b>${checkIn}</b> đến <b>${checkOut}</b>...
+                    </div>`;
+                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                    setTimeout(() => { window.location.href = `/Home/Index?checkIn=${checkIn}&checkOut=${checkOut}#booking-section`; }, 1500); 
+                } else {
+                    messagesDiv.innerHTML += `<div style="align-self: flex-start; padding: 10px 14px; margin-right: 20px;"><b class="notranslate mb-1 d-block">Trợ lý ảo:</b> ${botReply}</div>`;
+                    if (data.cards && data.cards.length > 0) {
+                        messagesDiv.innerHTML += `<div style="align-self: flex-start; width: 100%; padding-right: 12px;">${renderRoomCards(data.cards)}</div>`;
+                    }
+                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                }
+            } catch (error) {
+                console.error("Lỗi kết nối Chatbot:", error);
+                document.getElementById(typingId)?.remove();
+                messagesDiv.innerHTML += `<div style="align-self: flex-start; padding: 10px 14px; background: #FEF2F2; color: #DC2626; border: 1px solid #FCA5A5; border-radius: 8px 8px 8px 0;"><b>Hệ thống:</b> Rất tiếc, lỗi kết nối. Vui lòng gọi 1900 8668.</div>`;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }
+        }
+    </script>
+</body>
+</html>

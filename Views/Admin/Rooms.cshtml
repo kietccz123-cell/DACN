@@ -1,0 +1,136 @@
+@model IEnumerable<WebQuanLyKhachSan.Models.Room>
+@{
+    ViewData["Title"] = "Quản lý phòng - HOTEL VIENIE";
+}
+
+<div class="container mt-4 animate__animated animate__fadeIn">
+    <div class="d-flex justify-content-between align-items-center mb-4 p-4 bg-white shadow-sm rounded-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">🏨 QUẢN LÝ PHÒNG</h2>
+            <p class="text-muted small mb-0">Cập nhật và theo dõi danh sách phòng khách sạn</p>
+        </div>
+        <a asp-action="CreateRoom" class="btn btn-primary fw-bold px-4 rounded-pill shadow-sm">
+            <i class="bi bi-plus-circle me-2"></i>Thêm phòng mới
+        </a>
+    </div>
+
+    <!-- THANH BỘ LỌC (FILTER BAR) -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4 p-3 bg-white">
+        <form asp-action="Rooms" method="get">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <label class="small fw-bold text-muted text-uppercase mb-1">Loại phòng</label>
+                    <select name="roomType" class="form-select border-light-subtle shadow-none">
+                        <option value="">-- Tất cả loại phòng --</option>
+                        <option value="Standard" selected="@(ViewBag.CurrentType == "Standard" ? "selected" : null)">Standard (Tiêu chuẩn)</option>
+                        <option value="Deluxe" selected="@(ViewBag.CurrentType == "Deluxe" ? "selected" : null)">Deluxe (Cao cấp)</option>
+                        <option value="Suite" selected="@(ViewBag.CurrentType == "Suite" ? "selected" : null)">Suite (VIP)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="small fw-bold text-muted text-uppercase mb-1">Trạng thái</label>
+                    <select name="status" class="form-select border-light-subtle shadow-none">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="Trống" selected="@(ViewBag.CurrentStatus == "Trống" ? "selected" : null)">Trống</option>
+                        <option value="Đã đặt" selected="@(ViewBag.CurrentStatus == "Đã đặt" ? "selected" : null)">Đã đặt</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary fw-bold shadow-sm px-4 flex-grow-1" style="height: 38px;">
+                        <i class="bi bi-funnel-fill me-1"></i> Lọc dữ liệu
+                    </button>
+                    <a asp-action="Rooms" class="btn btn-light border text-muted shadow-sm" style="height: 38px; width: 45px; display: flex; align-items: center; justify-content: center;" title="Làm mới">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- BẢNG DANH SÁCH PHÒNG -->
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr class="text-secondary text-uppercase small fw-bold">
+                            <th class="ps-4">Số phòng</th>
+                            <th>Loại phòng</th>
+                            <th>Giá niêm yết</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var r in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary bg-opacity-10 p-2 rounded-3 me-3 text-primary">
+                                                <i class="bi bi-door-closed-fill"></i>
+                                            </div>
+                                            <span class="fw-bold fs-5">@r.RoomNumber</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted small fw-bold">@r.RoomType</span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-dark">@r.Price.ToString("N0") ₫</span>
+                                    </td>
+                                    <td class="text-center">
+                                        @{
+                                            var badgeClass = r.Status == "Trống" ? "bg-success" : 
+                                                             r.Status == "Đã đặt" ? "bg-danger" : "bg-warning text-dark";
+                                        }
+                                        <span class="badge @badgeClass shadow-sm" style="min-width: 90px;">
+                                            @r.Status
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group shadow-sm rounded-pill overflow-hidden">
+                                            <a asp-action="EditRoom" asp-route-id="@r.RoomId" 
+                                               class="btn btn-sm btn-white text-warning border-end" title="Sửa">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            <a asp-action="DeleteRoom" asp-route-id="@r.RoomId" 
+                                               class="btn btn-sm btn-white text-danger" title="Xóa"
+                                               onclick="return confirm('Kiệt chắc chắn muốn xóa phòng @r.RoomNumber này chứ?')">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="bi bi-search fs-1 d-block mb-3"></i>
+                                        <h5 class="fw-bold text-dark">Không tìm thấy phòng</h5>
+                                        <p>Chưa có phòng nào khớp với bộ lọc. Kiệt hãy thử điều chỉnh lại nhé!</p>
+                                        <a asp-action="Rooms" class="btn btn-outline-primary mt-2 rounded-pill fw-bold">Xóa bộ lọc</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Hiệu ứng rê chuột vào hàng */
+    .table tbody tr { transition: all 0.2s ease; }
+    .table tbody tr:hover { background-color: #f8faff !important; }
+    .btn-white { background: #fff; }
+    .btn-white:hover { background: #f8f9fa; }
+    .form-select:focus { border-color: #0d6efd; box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25); }
+</style>

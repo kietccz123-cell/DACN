@@ -1,0 +1,49 @@
+@model WebQuanLyKhachSan.Models.Room
+@{
+    ViewData["Title"] = "Chỉnh sửa phòng";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-warning text-dark text-center py-3">
+                    <h4 class="mb-0">✏️ CHỈNH SỬA PHÒNG @Model.RoomNumber</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="EditRoom" method="post">
+                        <input type="hidden" asp-for="RoomId" />
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Số phòng</label>
+                            <input asp-for="RoomNumber" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Loại phòng</label>
+                            <select asp-for="RoomType" class="form-select">
+                                <option value="Standard">Standard</option>
+                                <option value="Deluxe">Deluxe</option>
+                                <option value="Suite (VIP)">Suite (VIP)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Giá tiền (VNĐ)</label>
+                            <input asp-for="Price" type="number" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Trạng thái</label>
+                            <select asp-for="Status" class="form-select">
+                                <option value="Trống">Trống</option>
+                                <option value="Đã đặt">Đã đặt</option>
+                                <option value="Đang sửa chữa">Đang sửa chữa</option>
+                            </select>
+                        </div>
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-warning fw-bold text-dark">CẬP NHẬT</button>
+                            <a asp-action="Rooms" class="btn btn-outline-secondary">Quay lại</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

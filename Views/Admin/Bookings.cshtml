@@ -1,0 +1,169 @@
+@model IEnumerable<WebQuanLyKhachSan.Models.Booking>
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+}
+
+<div class="container mt-5">
+    <h2 class="fw-bold text-center text-primary mb-4">📋 QUẢN LÝ ĐƠN ĐẶT PHÒNG</h2>
+
+    <div class="d-flex justify-content-end mb-3 gap-2">
+        <a asp-action="ConfirmAllBookings" class="btn btn-success fw-bold shadow-sm" onclick="return confirm('Xác nhận TẤT CẢ đơn hàng đang chờ?\n(Hệ thống sẽ ưu tiên đơn đặt sớm nhất nếu trùng phòng)');">
+            <i class="bi bi-check-all"></i> Xác nhận All
+        </a>
+        <a asp-action="CancelAllBookings" class="btn btn-danger fw-bold shadow-sm" onclick="return confirm('CẢNH BÁO: Bạn có chắc chắn muốn HỦY TẤT CẢ đơn hàng đang chờ không?');">
+            <i class="bi bi-x-circle"></i> Hủy All
+        </a>
+        <a asp-action="DeleteAllCancelledBookings" class="btn btn-secondary fw-bold shadow-sm" onclick="return confirm('XÓA VĨNH VIỄN tất cả các đơn Đã hủy / Lỗi để dọn dẹp dữ liệu?');">
+            <i class="bi bi-trash"></i> Dọn dẹp
+        </a>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark text-center">
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Liên hệ</th>
+                            <th>Phòng</th>
+                            <th>Thời gian hẹn</th>
+                            <th>Thanh toán / Đặt cọc</th>
+                            <th>Ngày đặt</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var b in Model)
+                            {
+                                decimal total = b.TotalPrice > 0 ? b.TotalPrice : (b.Room?.Price ?? 0);
+                                decimal deposit = b.DepositAmount;
+                                bool hasDeposit = (deposit > 0 && deposit < total) || (b.BookingStatus != null && b.BookingStatus.Contains("Cọc"));
+                                if (hasDeposit && deposit <= 0)
+                                {
+                                    deposit = Math.Round(total * 0.3m, 0);
+                                }
+                                decimal remaining70 = total - deposit;
+                                bool isPaidFullAfterCheckIn = b.BookingStatus == "Đang ở" || b.BookingStatus == "Đã hoàn thành" || b.BookingStatus == "Thành công";
+
+                                <tr class="text-center">
+                                    <td><strong>#@b.BookingId</strong></td>
+                                    <td class="text-start">
+                                        <span class="fw-bold">@(string.IsNullOrEmpty(b.FullName) ? b.User?.FullName : b.FullName)</span><br/>
+                                        <small class="text-muted">ID: @(b.User?.Username ?? "N/A")</small>
+                                    </td>
+                                    <td class="text-start small">
+                                        <i class="bi bi-telephone"></i> @(b.Phone ?? "Trống") <br/>
+                                        <i class="bi bi-envelope"></i> @(b.Email ?? "Trống")
+                                    </td>
+                                    <td><span class="badge bg-info text-dark">Phòng @(b.Room?.RoomNumber ?? "N/A")</span></td>
+                                    <td class="small">
+                                        <span class="text-success">Vào: @(b.CheckIn?.ToString("dd/MM/yyyy") ?? "...")</span><br/>
+                                        <span class="text-danger">Ra: @(b.CheckOut?.ToString("dd/MM/yyyy") ?? "...")</span>
+                                    </td>
+                                    <td class="small">
+                                        <div class="fw-bold text-dark">Tổng: @total.ToString("N0") ₫</div>
+                                        @if (hasDeposit)
+                                        {
+                                            <span class="badge bg-warning text-dark mt-1">Đã cọc 30%: @deposit.ToString("N0") ₫</span>
+                                            @if (isPaidFullAfterCheckIn)
+                                            {
+                                                <div class="text-success fw-bold mt-1">
+                                                    <i class="bi bi-check-circle-fill"></i> Đã thu 70%: @remaining70.ToString("N0") ₫
+                                                </div>
+                                            }
+                                            else if (b.BookingStatus != "Đã hủy")
+                                            {
+                                                <div class="text-danger fw-bold mt-1">
+                                                    <i class="bi bi-exclamation-circle-fill"></i> Cần thu 70%: @remaining70.ToString("N0") ₫
+                                                </div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle mt-1">Thanh toán 100%</span>
+                                        }
+                                    </td>
+                                    <td>@b.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        @{
+                                            string displayStatus = b.BookingStatus ?? "Chờ xác nhận";
+                                            if (b.BookingStatus == "Đã xác nhận" && hasDeposit)
+                                            {
+                                                displayStatus = "Đã đặt cọc (30%)";
+                                            }
+
+                                            string badgeClass = "bg-warning text-dark"; // Chờ xác nhận
+                                            if (displayStatus == "Đã xác nhận" || displayStatus == "Đã đặt cọc (30%)") badgeClass = "bg-info text-dark";
+                                            else if (displayStatus == "Đang ở") badgeClass = "bg-primary";
+                                            else if (displayStatus == "Đã hoàn thành" || displayStatus == "Thành công") badgeClass = "bg-success";
+                                            else if (displayStatus == "Đã hủy" || displayStatus.Contains("Không còn phòng")) badgeClass = "bg-danger text-wrap";
+                                        }
+                                        <span class="badge @badgeClass" style="max-width: 155px; line-height: 1.4;">
+                                            @displayStatus
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-1 justify-content-center flex-wrap">
+                                            @if (b.BookingStatus == "Chờ xác nhận (Cọc 30%)")
+                                            {
+                                                <a asp-action="ConfirmBooking" asp-route-id="@b.BookingId" class="btn btn-sm btn-success fw-bold" title="Xác nhận khách đã cọc 30%">Xác nhận cọc</a>
+                                                <a asp-action="CancelBooking" asp-route-id="@b.BookingId" class="btn btn-sm btn-danger fw-bold" onclick="return confirm('Hủy đơn này?');">Hủy</a>
+                                            }
+                                            else if (b.BookingStatus == "Chờ xác nhận" || b.BookingStatus == "Chờ thanh toán")
+                                            {
+                                                <a asp-action="ConfirmBooking" asp-route-id="@b.BookingId" class="btn btn-sm btn-success fw-bold">Xác nhận</a>
+                                                <a asp-action="CancelBooking" asp-route-id="@b.BookingId" class="btn btn-sm btn-danger fw-bold" onclick="return confirm('Hủy đơn này?');">Hủy</a>
+                                            }
+                                            else if (b.BookingStatus == "Đã xác nhận" || b.BookingStatus == "Đã đặt cọc (30%)")
+                                            {
+                                                if (hasDeposit)
+                                                {
+                                                    <a asp-action="CheckInBooking" asp-route-id="@b.BookingId"
+                                                       class="btn btn-sm btn-primary fw-bold"
+                                                       onclick="return confirm('ĐƠN ĐẶT CỌC 30%!\n- Tổng tiền: @total.ToString("N0") ₫\n- Đã cọc (30%): @deposit.ToString("N0") ₫\n- CẦN THU THÊM (70%): @remaining70.ToString("N0") ₫\n\nXác nhận đã thu đủ 70% còn lại và giao phòng cho khách?');">
+                                                        Nhận phòng & Thu 70%
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <a asp-action="CheckInBooking" asp-route-id="@b.BookingId" class="btn btn-sm btn-primary fw-bold">Nhận phòng</a>
+                                                }
+                                                <a asp-action="CancelBooking" asp-route-id="@b.BookingId" class="btn btn-sm btn-danger fw-bold" onclick="return confirm('Hủy đơn này?');">Hủy</a>
+                                            }
+                                            else if (b.BookingStatus == "Đang ở")
+                                            {
+                                                <a asp-action="CheckOutBooking" asp-route-id="@b.BookingId" class="btn btn-sm btn-dark fw-bold" onclick="return confirm('Khách trả phòng? Trạng thái phòng sẽ được cập nhật thành Trống.');">Trả phòng</a>
+                                            }
+                                            else if (b.BookingStatus == "Đã hủy" || (b.BookingStatus != null && b.BookingStatus.Contains("Không còn phòng")))
+                                            {
+                                                <a asp-action="DeleteBooking" asp-route-id="@b.BookingId" class="btn btn-sm btn-outline-secondary fw-bold" onclick="return confirm('Xóa vĩnh viễn đơn hàng này?');"><i class="bi bi-trash"></i> Xóa</a>
+                                            }
+
+                                            @if (!string.IsNullOrEmpty(b.Note))
+                                            {
+                                                <button class="btn btn-sm btn-outline-secondary" title="@b.Note"><i class="bi bi-chat-dots"></i></button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="9" class="text-center py-5 text-muted">Chưa có đơn hàng nào.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>

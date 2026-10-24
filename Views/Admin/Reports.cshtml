@@ -1,0 +1,150 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Báo cáo doanh thu";
+}
+
+<div class="container mt-4 mb-5">
+    <h2 class="fw-bold text-center text-primary mb-4">📊 BÁO CÁO KẾT QUẢ KINH DOANH</h2>
+
+    <!-- BỘ LỌC THỜI GIAN -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body bg-light rounded">
+            <form method="get" asp-action="Reports" class="row g-3 align-items-end justify-content-center">
+                <div class="col-auto">
+                    <label class="form-label fw-bold">Từ ngày:</label>
+                    <input type="date" name="startDate" class="form-control" value="@ViewBag.StartDate" />
+                </div>
+                <div class="col-auto">
+                    <label class="form-label fw-bold">Đến ngày:</label>
+                    <input type="date" name="endDate" class="form-control" value="@ViewBag.EndDate" />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary fw-bold">
+                        <i class="bi bi-funnel"></i> Lọc dữ liệu
+                    </button>
+                    <a asp-action="Reports" class="btn btn-secondary fw-bold">Xóa lọc</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- KHỐI THỐNG KÊ TỔNG -->
+    <div class="row text-center mb-4">
+        <div class="col-md-6 mb-3">
+            <div class="card bg-primary text-white shadow border-0">
+                <div class="card-body py-4">
+                    <h5 class="card-title text-uppercase opacity-75">Tổng doanh thu</h5>
+                    <h1 class="display-4 fw-bold">@ViewBag.TotalRevenue.ToString("N0") VNĐ</h1>
+                    <p class="mb-0">Dựa trên các đơn đặt phòng đã xác nhận</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card bg-success text-white shadow border-0">
+                <div class="card-body py-4">
+                    <h5 class="card-title text-uppercase opacity-75">Số lượng đơn hàng</h5>
+                    <h1 class="display-4 fw-bold">@ViewBag.TotalBookings</h1>
+                    <p class="mb-0">Đơn hàng đã hoàn tất giao dịch</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- BIỂU ĐỒ DOANH THU -->
+        <div class="col-md-7 mb-4">
+            <div class="card shadow border-0 h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0 text-center fw-bold text-dark">Biểu đồ Doanh thu theo Loại phòng</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- BẢNG CHI TIẾT -->
+        <div class="col-md-5 mb-4">
+            <div class="card shadow border-0 h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0 text-center">Chi tiết doanh thu</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light text-center">
+                            <tr>
+                                <th>Loại phòng</th>
+                                <th>Số lượt</th>
+                                <th>Thành tiền (VNĐ)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr class="text-center align-middle">
+                                    <td class="fw-bold">@item.RoomType</td>
+                                    <td><span class="badge bg-secondary">@item.Count lượt</span></td>
+                                    <td class="text-danger fw-bold">@item.SubTotal.ToString("N0") đ</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- THƯ VIỆN VẼ BIỂU ĐỒ CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Lấy dữ liệu từ C# đưa vào Javascript để vẽ biểu đồ
+    var labels = [];
+    var data = [];
+
+    @foreach (var item in Model)
+    {
+        <text>
+            labels.push('@item.RoomType');
+            // Mẹo fix lỗi: Ép giá trị thành chuỗi, đổi phẩy thành chấm, rồi cho JS ép lại thành số
+            var rawValue = '@item.SubTotal'.replace(',', '.');
+            data.push(Number(rawValue));
+        </text>
+    }
+
+    // Cấu hình vẽ biểu đồ cột
+    var ctx = document.getElementById('revenueChart').getContext('2d');
+    var revenueChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: data,
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.7)',
+                    'rgba(255, 99, 132, 0.7)',
+                    'rgba(255, 206, 86, 0.7)',
+                    'rgba(75, 192, 192, 0.7)',
+                    'rgba(153, 102, 255, 0.7)'
+                ],
+                borderColor: [
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255,99,132,1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(153, 102, 255, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>

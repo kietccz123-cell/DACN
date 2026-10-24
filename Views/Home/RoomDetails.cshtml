@@ -1,0 +1,104 @@
+@model WebQuanLyKhachSan.Models.Room
+
+@{
+    ViewData["Title"] = "Chi tiết phòng " + Model.RoomNumber;
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+
+<div class="container py-5 my-4">
+    <div class="row bg-white rounded-4 shadow-lg overflow-hidden border">
+        
+        <div class="col-md-6 p-0 position-relative">
+            @{
+                string roomImgUrl = "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80";
+                if (Model.RoomType != null) {
+                    if (Model.RoomType.Contains("VIP") || Model.RoomType.Contains("Suite")) {
+                        roomImgUrl = "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=800&q=80";
+                    } else if (Model.RoomType.Contains("Deluxe")) {
+                        roomImgUrl = "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80";
+                    }
+                }
+            }
+            <img src="@roomImgUrl" class="img-fluid h-100 w-100" style="object-fit: cover; min-height: 500px;" alt="Phòng @Model.RoomNumber">
+            
+            <span class="badge position-absolute top-0 start-0 m-4 fs-6 shadow-sm @(Model.Status == "Trống" ? "bg-success" : "bg-danger")">
+                @Model.Status
+            </span>
+        </div>
+
+        <div class="col-md-6 p-5 d-flex flex-column">
+            
+            <div class="mb-4">
+                <span class="text-uppercase fw-bold text-muted" style="letter-spacing: 2px; font-size: 0.8rem;">Hạng phòng: @Model.RoomType</span>
+                <h1 class="fw-bold mb-2 mt-1" style="font-family: 'Playfair Display', serif; color: var(--charcoal); font-size: 2.5rem;">
+                    PHÒNG @Model.RoomNumber
+                </h1>
+                <h3 class="fw-bold text-primary">
+                    @Model.Price.ToString("N0") ₫ <span class="fs-6 text-muted fw-normal">/ đêm</span>
+                </h3>
+            </div>
+            
+            <p class="text-muted mb-4" style="line-height: 1.7;">
+                Tận hưởng không gian nghỉ dưỡng tuyệt vời tại phòng <strong>@Model.RoomNumber</strong>. 
+                Phòng được trang bị đầy đủ tiện nghi hiện đại, thiết kế tinh tế với gam màu ấm cúng, 
+                mang đến cho quý khách trải nghiệm lưu trú đáng nhớ.
+            </p>
+
+            <div class="d-flex align-items-center mb-4 text-muted small gap-4">
+                <span><i class="bi bi-wifi fs-5 text-dark me-2"></i>Wifi Free</span>
+                <span><i class="bi bi-tv fs-5 text-dark me-2"></i>Smart TV</span>
+                <span><i class="bi bi-cup-hot fs-5 text-dark me-2"></i>Bữa sáng</span>
+            </div>
+
+            <hr class="mb-4 opacity-25">
+
+            <div class="mt-auto bg-light p-4 rounded-3 border">
+                <h6 class="fw-bold mb-3"><i class="bi bi-calendar-check me-2 text-warning"></i>CHỌN NGÀY LƯU TRÚ</h6>
+                
+                <form asp-controller="Booking" asp-action="ConfirmBooking" method="post">
+                    <input type="hidden" name="RoomId" value="@Model.RoomId" />
+                    
+                    <div class="mb-3">
+                        <input type="text" id="dateRange" name="BookingDates" class="form-control form-control-lg bg-white" placeholder="Nhấn vào đây để chọn ngày..." style="cursor: pointer;" required readonly>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a href="javascript:history.back()" class="btn btn-outline-dark fw-bold py-2 px-4">
+                            HỦY
+                        </a>
+                        
+                        @if (Model.Status == "Trống") {
+                            <button type="submit" class="btn btn-dark fw-bold py-2 flex-grow-1">
+                                XÁC NHẬN ĐẶT PHÒNG
+                            </button>
+                        } else {
+                            <button type="button" class="btn btn-secondary fw-bold py-2 flex-grow-1 disabled">
+                                ĐÃ CÓ NGƯỜI ĐẶT
+                            </button>
+                        }
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script> 
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        flatpickr("#dateRange", {
+            mode: "range",          // Cho chọn 1 khoảng thời gian (Từ... Đến...)
+            minDate: "today",       // Không cho chọn ngày trong quá khứ
+            dateFormat: "d/m/Y",    // Format ngày gửi về Server
+            locale: "vn",           // Tiếng Việt
+            showMonths: 2,          // Hiện 2 tháng cùng lúc cho VIP
+            altInput: true,         
+            altFormat: "j F, Y",    // Giao diện hiển thị cho khách xem đẹp hơn
+            placeholder: "Chọn ngày Check-in - Check-out"
+        });
+    });
+</script>

@@ -1,0 +1,30 @@
+## Build and binary directories
+bin/
+obj/
+out/
+
+## Node.js dependencies and environment variables
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.env
+hotel-chatbot/.env
+appsettings.secrets.json
+
+## Visual Studio & VS Code temporary files
+.vs/
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Temporary and log files
+*.log
+*.tmp
+scratch/
+build_check/
+

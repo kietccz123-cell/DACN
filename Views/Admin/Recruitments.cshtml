@@ -1,0 +1,196 @@
+@model IEnumerable<WebQuanLyKhachSan.Models.JobApplication>
+@{
+    ViewData["Title"] = "Quản lý Tuyển dụng";
+    var jobs = ViewBag.JobPostings as List<WebQuanLyKhachSan.Models.JobPosting> ?? new List<WebQuanLyKhachSan.Models.JobPosting>();
+}
+
+<div class="container mt-5 mb-5">
+    <h2 class="fw-bold text-center text-primary mb-4">💼 QUẢN LÝ TUYỂN DỤNG NHÂN SỰ</h2>
+
+    <div class="row g-4 mb-5">
+        <!-- CỘT TRÁI: THÊM VỊ TRÍ TUYỂN DỤNG MỚI -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white py-3">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-plus-circle me-2"></i>Đăng vị trí tuyển dụng mới</h6>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="CreateJobPosting" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Tên vị trí tuyển dụng (*)</label>
+                            <input type="text" name="title" class="form-control" required placeholder="VD: Nhân viên Lễ tân, Bảo vệ..." />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Ca làm việc</label>
+                            <input type="text" name="shift" class="form-control" placeholder="VD: Ca xoay / Giờ hành chính" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Mức lương</label>
+                            <input type="text" name="salary" class="form-control" placeholder="VD: 7.000.000 - 9.000.000 ₫/tháng" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Yêu cầu công việc</label>
+                            <textarea name="requirements" rows="3" class="form-control" placeholder="VD: Nhanh nhẹn, lịch sự, trung thực..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">
+                            <i class="bi bi-check2-circle me-1"></i>Đăng tin lên Trang chủ
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: DANH SÁCH VỊ TRÍ ĐANG HIỂN THỊ TRÊN TRANG CHỦ -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-briefcase me-2"></i>Các vị trí tuyển dụng trên Trang chủ (@jobs.Count)</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light text-center">
+                                <tr>
+                                    <th>Vị trí</th>
+                                    <th>Ca làm & Mức lương</th>
+                                    <th>Yêu cầu</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (jobs.Any())
+                                {
+                                    foreach (var job in jobs)
+                                    {
+                                        <tr>
+                                            <td class="fw-bold">@job.Title</td>
+                                            <td class="small">
+                                                <div><i class="bi bi-clock me-1 text-muted"></i>@job.Shift</div>
+                                                <div class="text-success fw-semibold"><i class="bi bi-cash-stack me-1"></i>@job.Salary</div>
+                                            </td>
+                                            <td class="small text-muted">@job.Requirements</td>
+                                            <td class="text-center">
+                                                @if (job.IsActive)
+                                                {
+                                                    <span class="badge bg-success">Đang tuyển</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">Tạm ngưng</span>
+                                                }
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="d-flex gap-1 justify-content-center">
+                                                    <a asp-action="ToggleJobPosting" asp-route-id="@job.JobId"
+                                                       class="btn btn-sm @(job.IsActive ? "btn-outline-warning" : "btn-outline-success") fw-bold"
+                                                       title="@(job.IsActive ? "Tạm ngưng nhận hồ sơ" : "Mở lại tuyển dụng")">
+                                                        @(job.IsActive ? "Tạm ngưng" : "Mở lại")
+                                                    </a>
+                                                    <a asp-action="DeleteJobPosting" asp-route-id="@job.JobId"
+                                                       class="btn btn-sm btn-outline-danger fw-bold"
+                                                       onclick="return confirm('Xóa vị trí tuyển dụng này?');">
+                                                        <i class="bi bi-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted">Chưa có vị trí tuyển dụng nào.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BẢNG DANH SÁCH HỒ SƠ ỨNG VIÊN NỘP TỪ TRANG CHỦ -->
+    <div class="card shadow border-0">
+        <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-people-fill me-2"></i>DANH SÁCH HỒ SƠ ỨNG VIÊN ĐÃ NỘP (@(Model?.Count() ?? 0))</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark text-center">
+                        <tr>
+                            <th>Mã HS</th>
+                            <th>Ứng viên</th>
+                            <th>Liên hệ</th>
+                            <th>Vị trí ứng tuyển</th>
+                            <th>Kinh nghiệm / Ghi chú</th>
+                            <th>Ngày nộp</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác duyệt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var app in Model)
+                            {
+                                string badgeClass = "bg-warning text-dark";
+                                if (app.Status == "Mời phỏng vấn") badgeClass = "bg-info text-dark";
+                                else if (app.Status == "Đã nhận việc") badgeClass = "bg-success";
+                                else if (app.Status == "Từ chối") badgeClass = "bg-danger";
+
+                                <tr class="text-center">
+                                    <td><strong>#@app.ApplicationId</strong></td>
+                                    <td class="text-start fw-bold">@app.ApplicantName</td>
+                                    <td class="text-start small">
+                                        <div><i class="bi bi-telephone-fill text-primary me-1"></i>@app.Phone</div>
+                                        @if (!string.IsNullOrEmpty(app.Email))
+                                        {
+                                            <div><i class="bi bi-envelope text-muted me-1"></i>@app.Email</div>
+                                        }
+                                    </td>
+                                    <td><span class="badge bg-primary bg-opacity-10 text-primary border border-primary">@app.JobTitle</span></td>
+                                    <td class="text-start small text-muted">@(string.IsNullOrEmpty(app.Note) ? "Không có ghi chú" : app.Note)</td>
+                                    <td class="small">@app.SubmittedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td><span class="badge @badgeClass">@app.Status</span></td>
+                                    <td>
+                                        <div class="d-flex gap-1 justify-content-center flex-wrap">
+                                            @if (app.Status == "Chờ duyệt")
+                                            {
+                                                <a asp-action="UpdateApplicationStatus" asp-route-id="@app.ApplicationId" asp-route-status="Mời phỏng vấn"
+                                                   class="btn btn-sm btn-info fw-bold text-dark">Mời phỏng vấn</a>
+                                                <a asp-action="UpdateApplicationStatus" asp-route-id="@app.ApplicationId" asp-route-status="Từ chối"
+                                                   class="btn btn-sm btn-outline-danger fw-bold">Từ chối</a>
+                                            }
+                                            else if (app.Status == "Mời phỏng vấn")
+                                            {
+                                                <a asp-action="UpdateApplicationStatus" asp-route-id="@app.ApplicationId" asp-route-status="Đã nhận việc"
+                                                   class="btn btn-sm btn-success fw-bold">Nhận việc</a>
+                                                <a asp-action="UpdateApplicationStatus" asp-route-id="@app.ApplicationId" asp-route-status="Từ chối"
+                                                   class="btn btn-sm btn-outline-danger fw-bold">Từ chối</a>
+                                            }
+                                            <a asp-action="DeleteApplication" asp-route-id="@app.ApplicationId"
+                                               class="btn btn-sm btn-outline-secondary"
+                                               onclick="return confirm('Xóa hồ sơ ứng viên này?');" title="Xóa hồ sơ">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-5 text-muted">Chưa có ứng viên nào nộp hồ sơ.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,52 @@
+@model WebQuanLyKhachSan.Models.Voucher
+@{
+    ViewData["Title"] = "Tạo mã giảm giá mới";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-lg rounded-4 p-4">
+                <h3 class="fw-bold mb-4 text-center text-dark"><i class="bi bi-plus-circle text-warning me-2"></i>Thêm Mã Giảm Giá Mới</h3>
+
+                <form asp-action="Create" method="post">
+                    <div class="mb-3">
+                        <label asp-for="Code" class="form-label fw-bold">Mã Voucher (Ví dụ: SUMMER2026)</label>
+                        <input asp-for="Code" class="form-control" required placeholder="Nhập mã chữ in hoa không dấu...">
+                        <span asp-validation-for="Code" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DiscountPercent" class="form-label fw-bold">Phần trăm giảm (%)</label>
+                        <input asp-for="DiscountPercent" type="number" class="form-control" required placeholder="Ví dụ: 15 (tương ứng 15%)">
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="MaxDiscountAmount" class="form-label fw-bold">Số tiền giảm tối đa (VNĐ)</label>
+                        <input asp-for="MaxDiscountAmount" type="number" class="form-control" required placeholder="Ví dụ: 50000">
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ExpiryDate" class="form-label fw-bold">Hạn sử dụng</label>
+                        <input asp-for="ExpiryDate" type="datetime-local" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="UsageLimit" class="form-label fw-bold">Số lượng lượt dùng tối đa</label>
+                        <input asp-for="UsageLimit" type="number" class="form-control" required value="100">
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" checked>
+                        <label asp-for="IsActive" class="form-check-label fw-semibold">Kích hoạt ngay</label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning flex-fill fw-bold text-dark py-2">Lưu Voucher</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary flex-fill py-2">Quay lại</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

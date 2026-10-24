@@ -1,0 +1,240 @@
+@model IEnumerable<WebQuanLyKhachSan.Models.Room>
+
+@{
+    ViewData["Title"] = "Chọn phòng - HOTEL VIENIE";
+}
+
+<div class="container py-5 mt-5 fade-in-up">
+    <!-- TIÊU ĐỀ SANG TRỌNG -->
+    <div class="text-center mb-5">
+        <span class="badge bg-dark text-warning rounded-pill px-4 py-2 mb-3 shadow-sm" style="letter-spacing: 2px; border: 1px solid #D4AF37;">
+            <i class="bi bi-star-fill me-1"></i> HẠNG PHÒNG: @(ViewBag.RoomTypeName?.ToString().ToUpper() ?? "TIÊU CHUẨN") <i class="bi bi-star-fill ms-1"></i>
+        </span>
+        <h2 class="display-5 fw-bold luxury-title">CHỌN SỐ PHÒNG BẠN THÍCH</h2>
+        <div class="mx-auto mt-3 d-flex align-items-center justify-content-center gap-2">
+            <div style="height: 1px; width: 50px; background-color: #D4AF37;"></div>
+            <i class="bi bi-key-fill fs-5" style="color: #D4AF37;"></i>
+            <div style="height: 1px; width: 50px; background-color: #D4AF37;"></div>
+        </div>
+        <p class="text-muted small mt-2 mb-0">
+            <i class="bi bi-check2-square text-warning me-1"></i>Mẹo: Bạn có thể tích chọn nhiều phòng để <strong>Đặt nhiều phòng cùng lúc</strong>.
+        </p>
+    </div>
+
+    <!-- THANH ĐẶT NHIỀU PHÒNG CÙNG LÚC (HIỆN KHI TÍCH CHỌN >= 1 PHÒNG) -->
+    <div id="multiRoomBar" class="alert shadow-sm border mb-4 d-none align-items-center justify-content-between flex-wrap gap-3 p-3 rounded-4" style="background: #fdfcf0; border-color: #D4AF37 !important;">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-Layers-fill fs-4 text-warning"></i>
+            <div>
+                <span class="fw-bold text-dark">Đang chọn <span id="selectedRoomCount" class="badge bg-dark text-warning">0</span> phòng:</span>
+                <span id="selectedRoomNames" class="text-muted small ms-1"></span>
+            </div>
+        </div>
+        <button type="button" id="btnBookMultiple" class="btn btn-dark rounded-pill px-4 fw-bold shadow-sm">
+            <i class="bi bi-check2-all me-1 text-warning"></i> ĐẶT CÁC PHÒNG ĐÃ CHỌN
+        </button>
+    </div>
+
+    <!-- DANH SÁCH PHÒNG -->
+    <div class="row g-4 justify-content-center">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var room in Model)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card h-100 border-0 text-center p-4 selection-card">
+                        <!-- Ô TÍCH CHỌN ĐẶT NHIỀU PHÒNG -->
+                        <div class="form-check position-absolute top-0 end-0 m-3" title="Tích để đặt nhiều phòng cùng lúc">
+                            <input class="form-check-input multi-room-checkbox" type="checkbox"
+                                   value="@room.RoomId" data-room-number="@room.RoomNumber"
+                                   id="chkRoom_@room.RoomId" style="width: 20px; height: 20px; cursor: pointer;">
+                        </div>
+
+                        <div class="card-icon-wrapper mb-3 mx-auto shadow-sm">
+                            <i class="bi bi-door-closed fs-1 card-icon-default"></i>
+                            <i class="bi bi-door-open fs-1 card-icon-hover" style="display:none;"></i>
+                        </div>
+                        
+                        <h3 class="fw-bold mb-1 room-number">Phòng @room.RoomNumber</h3>
+                        
+                        <p class="text-muted small mb-4 fw-bold">
+                            <i class="bi bi-building me-1"></i>Tầng @(room.RoomNumber.ToString().Length > 0 ? room.RoomNumber.ToString().Substring(0, 1) : "1")
+                        </p>
+                        
+                        <a asp-controller="Booking" asp-action="BookNow" asp-route-id="@room.RoomId" 
+                           class="btn btn-booking-outline rounded-pill fw-bold w-100 mt-auto">
+                            CHỌN PHÒNG
+                        </a>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <!-- GIAO DIỆN KHI HẾT PHÒNG -->
+            <div class="col-12 col-md-8 text-center mt-4">
+                <div class="empty-state-box p-5 rounded-4 shadow-sm border">
+                    <i class="bi bi-calendar-x display-1 text-muted mb-3 d-block"></i>
+                    <h4 class="fw-bold text-dark mb-3">Chưa có phòng trống</h4>
+                    <p class="text-muted mb-4 fs-5">Hiện tại tất cả các phòng thuộc hạng này đã được đặt hết. Kiệt vui lòng chọn hạng phòng khác hoặc quay lại sau nhé!</p>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-dark btn-lg rounded-pill px-5 shadow hover-scale">
+                        <i class="bi bi-arrow-left me-2"></i> Quay lại trang chủ
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const checkboxes = document.querySelectorAll(".multi-room-checkbox");
+        const multiRoomBar = document.getElementById("multiRoomBar");
+        const selectedRoomCount = document.getElementById("selectedRoomCount");
+        const selectedRoomNames = document.getElementById("selectedRoomNames");
+        const btnBookMultiple = document.getElementById("btnBookMultiple");
+
+        function updateMultiRoomBar() {
+            const checked = Array.from(checkboxes).filter(cb => cb.checked);
+            if (checked.length > 0) {
+                multiRoomBar.classList.remove("d-none");
+                multiRoomBar.classList.add("d-flex");
+                selectedRoomCount.innerText = checked.length;
+                selectedRoomNames.innerText = checked.map(cb => "Phòng " + cb.getAttribute("data-room-number")).join(", ");
+            } else {
+                multiRoomBar.classList.add("d-none");
+                multiRoomBar.classList.remove("d-flex");
+            }
+        }
+
+        checkboxes.forEach(cb => cb.addEventListener("change", updateMultiRoomBar));
+
+        if (btnBookMultiple) {
+            btnBookMultiple.addEventListener("click", function () {
+                const checked = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+                if (checked.length === 0) return;
+                const firstId = checked[0];
+                const extraIds = checked.slice(1).join(",");
+                const url = extraIds
+                    ? `/Booking/BookNow/${firstId}?extraRoomIds=${encodeURIComponent(extraIds)}`
+                    : `/Booking/BookNow/${firstId}`;
+                window.location.href = url;
+            });
+        }
+    });
+</script>
+
+<style>
+    /* CSS GIAO DIỆN SANG TRỌNG */
+    .luxury-title {
+        font-family: 'Playfair Display', serif;
+        color: #2C3E50;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+    }
+
+    /* Hiệu ứng load trang */
+    .fade-in-up {
+        animation: fadeInUp 0.8s ease-out forwards;
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card hiển thị phòng */
+    .selection-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        position: relative;
+        overflow: hidden;
+        border: 1px solid #f0f0f0 !important;
+    }
+
+    /* Vạch vàng chạy ngang trên đầu card khi hover */
+    .selection-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: #D4AF37;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+        z-index: 2;
+    }
+
+    .selection-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        border-color: #D4AF37 !important;
+        background-color: #fdfcf0; /* Màu ivory từ layout gốc */
+    }
+
+    .selection-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    /* Xử lý Icon cửa phòng */
+    .card-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.4s ease;
+        color: #2C3E50;
+        border: 2px solid transparent;
+    }
+
+    .selection-card:hover .card-icon-wrapper {
+        background: #D4AF37;
+        color: #ffffff;
+        border-color: rgba(212, 175, 55, 0.3);
+        transform: scale(1.1);
+    }
+
+    .selection-card:hover .card-icon-default { display: none !important; }
+    .selection-card:hover .card-icon-hover { display: block !important; }
+
+    /* Chữ số phòng */
+    .room-number {
+        font-family: 'Playfair Display', serif;
+        color: #D4AF37;
+    }
+
+    /* Nút bấm chọn phòng */
+    .btn-booking-outline {
+        color: #2C3E50;
+        border: 2px solid #2C3E50;
+        background: transparent;
+        padding: 10px 20px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-booking-outline:hover {
+        background: #2C3E50;
+        color: #ffffff;
+        border-color: #2C3E50;
+        transform: translateY(-2px);
+    }
+    
+    /* Box khi hết phòng */
+    .empty-state-box {
+        background: linear-gradient(145deg, #ffffff, #fdfcf0);
+        border-color: #e9ecef !important;
+    }
+    
+    .hover-scale {
+        transition: transform 0.2s ease;
+    }
+    .hover-scale:hover {
+        transform: scale(1.05);
+    }
+</style>

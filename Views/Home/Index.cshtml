@@ -1,0 +1,816 @@
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@model IEnumerable<WebQuanLyKhachSan.Models.RoomTypeViewModel>
+
+@{
+    ViewData["Title"] = "Trang chủ";
+    var username = HttpContextAccessor.HttpContext?.Session.GetString("Username");
+    var userRole = HttpContextAccessor.HttpContext?.Session.GetString("Role");
+    var jobList = ViewBag.JobPostings as List<WebQuanLyKhachSan.Models.JobPosting> ?? new List<WebQuanLyKhachSan.Models.JobPosting>();
+    var reviewList = ViewBag.Reviews as List<WebQuanLyKhachSan.Models.Review> ?? new List<WebQuanLyKhachSan.Models.Review>();
+    double avgRating = ViewBag.AvgRating != null ? (double)ViewBag.AvgRating : 5.0;
+    int reviewCount = ViewBag.ReviewCount != null ? (int)ViewBag.ReviewCount : reviewList.Count;
+}
+
+<style>
+    .text-ota-blue { color: var(--traveloka-blue) !important; }
+    .text-ota-orange { color: #FF5E1F !important; }
+    .bg-ota-light { background-color: var(--bg-gray) !important; }
+
+    .btn-ota-primary {
+        background-color: var(--traveloka-blue);
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    .btn-ota-primary:hover {
+        background-color: var(--traveloka-hover);
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+    .btn-ota-outline {
+        background-color: transparent;
+        border: 1px solid var(--traveloka-blue);
+        color: var(--traveloka-blue);
+        border-radius: 10px;
+        font-weight: 600;
+    }
+    .btn-ota-outline:hover {
+        background-color: var(--sand);
+    }
+
+    /* Search Container */
+    .search-container {
+        background: var(--surface);
+        border-radius: 16px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+        margin-top: -68px;
+        position: relative;
+        z-index: 10;
+        border: 1px solid var(--line);
+    }
+    .quick-chip {
+        border: 1px solid var(--line);
+        background: #F8FAFC;
+        color: #475569;
+        border-radius: 50px;
+        padding: 5px 14px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .quick-chip:hover, .quick-chip.active {
+        background: #E0F2FE;
+        color: var(--traveloka-blue);
+        border-color: #BAE6FD;
+    }
+
+    /* Room Cards */
+    .ota-room-card {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        background: var(--surface);
+    }
+    .ota-room-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09);
+        border-color: #BAE6FD;
+    }
+    .room-badge {
+        background: #10B981;
+        color: white;
+        font-size: 0.78rem;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 5px 10px;
+    }
+    .amenity-pill {
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-size: 0.78rem;
+        color: #475569;
+        font-weight: 500;
+    }
+
+    /* Feature & Service Cards */
+    .feature-icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: #E0F2FE;
+        color: var(--traveloka-blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+    }
+    .service-bento-card {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        padding: 18px;
+        transition: all 0.2s;
+    }
+    .service-bento-card:hover {
+        border-color: var(--traveloka-blue);
+        box-shadow: 0 8px 20px rgba(1, 148, 243, 0.08);
+    }
+
+    /* Job Card */
+    .job-card {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        padding: 18px;
+        transition: all 0.2s;
+    }
+    .job-card:hover {
+        border-color: var(--traveloka-blue);
+        background: #F8FAFC;
+    }
+
+    /* Dark Mode Fix */
+    body.dark-theme .search-container,
+    body.dark-theme .ota-room-card,
+    body.dark-theme .service-bento-card,
+    body.dark-theme .job-card,
+    body.dark-theme .card,
+    body.dark-theme .bg-white {
+        background-color: var(--surface) !important;
+        border-color: var(--line) !important;
+        color: var(--charcoal) !important;
+    }
+    body.dark-theme .amenity-pill,
+    body.dark-theme .quick-chip {
+        background-color: var(--bg-gray) !important;
+        border-color: var(--line) !important;
+        color: var(--charcoal) !important;
+    }
+</style>
+
+<!-- 1. HERO BANNER (GỌN GÀNG, THỰC TẾ) -->
+<div class="position-relative w-100" style="height: 360px;">
+    <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1920&q=80"
+         class="w-100 h-100 object-fit-cover" alt="Hotel Vienie Banner">
+    <div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center px-4"
+         style="background: linear-gradient(110deg, rgba(15, 23, 42, 0.85) 0%, rgba(15, 23, 42, 0.45) 60%, rgba(15, 23, 42, 0.2) 100%);">
+        <div class="container pb-3">
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2 text-white small"
+                 style="background: rgba(255,255,255,0.16); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.25);">
+                <i class="bi bi-check-circle-fill text-info"></i>
+                <span>Khách sạn tiện nghi • Sạch sẽ • Giá niêm yết minh bạch</span>
+            </div>
+            <h1 class="fw-bold text-white mb-2" style="font-size: 2.2rem;">Khách sạn Vienie — Đặt phòng trực tuyến</h1>
+            <p class="text-white opacity-75 mb-3" style="max-width: 600px;">
+                Phòng nghỉ sạch sẽ, đầy đủ tiện nghi thiết yếu. Hỗ trợ đặt cọc giữ phòng 30% trực tuyến và thanh toán 70% còn lại khi nhận phòng tại quầy lễ tân.
+            </p>
+
+            @if (!string.IsNullOrEmpty(username))
+            {
+                <div class="d-inline-block px-3 py-2 rounded-3" style="background: rgba(255,255,255,0.15); backdrop-filter: blur(4px);">
+                    <span class="fw-semibold text-white small"><i class="bi bi-person-check-fill me-2 text-info"></i>Xin chào @username, chúc bạn có kỳ lưu trú thoải mái!</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- 2. KHUNG TÌM KIẾM & BỘ LỌC NHANH -->
+<div id="booking-section" class="container">
+    <div class="search-container p-4">
+        <form asp-controller="Home" asp-action="Index" method="get" id="roomSearchForm">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="small fw-bold text-secondary mb-1"><i class="bi bi-search me-1 text-ota-blue"></i>Tìm tên hoặc mã phòng</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-door-open"></i></span>
+                        <input type="text" name="searchString" value="@ViewBag.CurrentSearch" class="form-control border-start-0 ps-0" placeholder="VD: Standard, Deluxe, 101...">
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="small fw-bold text-secondary mb-1"><i class="bi bi-layers me-1 text-ota-blue"></i>Hạng phòng</label>
+                    <select name="roomType" class="form-select fw-medium" onchange="this.form.submit()">
+                        <option value="">Tất cả hạng phòng</option>
+                        <option value="Standard" selected="@(ViewBag.CurrentType == "Standard" ? "selected" : null)">Tiêu chuẩn (Standard)</option>
+                        <option value="Deluxe" selected="@(ViewBag.CurrentType == "Deluxe" ? "selected" : null)">Cao cấp (Deluxe)</option>
+                        <option value="VIP" selected="@(ViewBag.CurrentType == "VIP" ? "selected" : null)">Phòng lớn / Gia đình (VIP)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="small fw-bold text-secondary mb-1"><i class="bi bi-check2-circle me-1 text-ota-blue"></i>Tình trạng phòng</label>
+                    <select name="status" class="form-select fw-medium" onchange="this.form.submit()">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="Trống" selected="@(ViewBag.CurrentStatus == "Trống" ? "selected" : null)">Đang còn phòng trống</option>
+                        <option value="Đã đặt" selected="@(ViewBag.CurrentStatus == "Đã đặt" ? "selected" : null)">Tạm hết phòng</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-light border flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; border-radius: 10px;" title="Xóa bộ lọc">
+                        <i class="bi bi-arrow-counterclockwise text-muted"></i>
+                    </a>
+                    <button type="submit" class="btn btn-ota-primary flex-grow-1" style="height: 42px;">
+                        <i class="bi bi-search me-1"></i>Tìm
+                    </button>
+                </div>
+            </div>
+
+            <!-- Gợi ý lọc nhanh -->
+            <div class="d-flex align-items-center flex-wrap gap-2 mt-3 pt-3 border-top">
+                <span class="small text-muted fw-semibold me-1"><i class="bi bi-funnel me-1"></i>Lọc nhanh:</span>
+                <a asp-controller="Home" asp-action="Index" class="quick-chip @(string.IsNullOrEmpty(ViewBag.CurrentType) && string.IsNullOrEmpty(ViewBag.CurrentStatus) ? "active" : "")">Tất cả</a>
+                <a asp-controller="Home" asp-action="Index" asp-route-status="Trống" class="quick-chip @(ViewBag.CurrentStatus == "Trống" ? "active" : "")">Còn phòng trống</a>
+                <a asp-controller="Home" asp-action="Index" asp-route-roomType="Standard" class="quick-chip @(ViewBag.CurrentType == "Standard" ? "active" : "")">Hạng Standard</a>
+                <a asp-controller="Home" asp-action="Index" asp-route-roomType="Deluxe" class="quick-chip @(ViewBag.CurrentType == "Deluxe" ? "active" : "")">Hạng Deluxe</a>
+                <a asp-controller="Home" asp-action="Index" asp-route-roomType="VIP" class="quick-chip @(ViewBag.CurrentType == "VIP" ? "active" : "")">Hạng VIP / Suite</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 3. DANH SÁCH HẠNG PHÒNG & BẢNG GIÁ -->
+<section class="py-5 bg-ota-light mt-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+            <div>
+                <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold mb-1">PHÒNG NGHỈ & BẢNG GIÁ</span>
+                <h3 class="fw-bold mb-1">Các hạng phòng tại Hotel Vienie</h3>
+                <p class="text-muted small mb-0">Giá phòng đã bao gồm thuế phí cơ bản — Hỗ trợ đặt cọc trước 30% để giữ phòng.</p>
+            </div>
+            <div class="small text-muted bg-white px-3 py-2 rounded-3 border">
+                <i class="bi bi-lightning-charge-fill text-warning me-1"></i>Giá tự động cập nhật theo ngày thường / cuối tuần
+            </div>
+        </div>
+
+        <div class="row g-4">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var category in Model)
+                {
+                    string roomImgUrl = category.ImagePath;
+                    if (string.IsNullOrEmpty(roomImgUrl))
+                    {
+                        if (category.RoomType != null && (category.RoomType.Contains("VIP") || category.RoomType.Contains("Suite")))
+                        {
+                            roomImgUrl = "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=800&q=80";
+                        }
+                        else if (category.RoomType != null && category.RoomType.Contains("Deluxe"))
+                        {
+                            roomImgUrl = "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80";
+                        }
+                        else
+                        {
+                            roomImgUrl = "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80";
+                        }
+                    }
+
+                    decimal deposit30 = Math.Round(category.FinalPrice * 0.3m, 0);
+
+                    <div class="col-md-6 col-lg-4">
+                        <div class="ota-room-card h-100 d-flex flex-column overflow-hidden">
+                            <div class="position-relative" style="height: 210px;">
+                                <img src="@roomImgUrl" class="w-100 h-100 object-fit-cover" alt="@category.RoomType">
+                                <div class="position-absolute top-0 start-0 m-3 d-flex flex-column gap-2" style="z-index: 2;">
+                                    @if (category.AvailableCount > 0)
+                                    {
+                                        <span class="room-badge shadow-sm"><i class="bi bi-check2-circle me-1"></i>Còn @category.AvailableCount phòng trống</span>
+                                        @if (!string.IsNullOrEmpty(category.AiLabel))
+                                        {
+                                            <span class="badge @category.BadgeClass shadow-sm py-1 px-2 border border-white" style="font-size: 0.8rem; width: max-content;">
+                                                <i class="bi @category.IconClass me-1"></i>@category.AiLabel
+                                            </span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="room-badge bg-danger shadow-sm"><i class="bi bi-x-circle me-1"></i>Tạm hết phòng</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="p-4 d-flex flex-column flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="fw-bold mb-0 text-dark">Hạng phòng @category.RoomType</h5>
+                                    <span class="badge bg-primary bg-opacity-10 text-primary"><i class="bi bi-star-fill text-warning me-1"></i>@avgRating.ToString("0.0")</span>
+                                </div>
+
+                                <p class="text-muted small mb-3">
+                                    Phòng sạch sẽ, thoáng mát, trang bị đầy đủ điều hòa, tivi, nước nóng lạnh và bàn làm việc.
+                                </p>
+
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <span class="amenity-pill"><i class="bi bi-snow2 text-primary me-1"></i>Máy lạnh</span>
+                                    <span class="amenity-pill"><i class="bi bi-droplet-half text-primary me-1"></i>Nước nóng lạnh</span>
+                                    <span class="amenity-pill"><i class="bi bi-wifi text-primary me-1"></i>WiFi miễn phí</span>
+                                    <span class="amenity-pill"><i class="bi bi-tv text-primary me-1"></i>Smart TV</span>
+                                </div>
+
+                                <div class="mt-auto border-top pt-3 d-flex justify-content-between align-items-end">
+                                    <div>
+                                        <span class="text-muted small d-block">Giá phòng / đêm</span>
+                                        @if (category.IsPriceChanged)
+                                        {
+                                            <div class="d-flex align-items-center gap-2 mt-1">
+                                                <del class="text-muted small">@category.Price.ToString("N0") ₫</del>
+                                                <span class="badge @(category.PriceChangePercent < 0 ? "bg-success text-white" : "bg-danger text-white") px-2 py-1" style="font-size: 0.72rem;">
+                                                    @category.PriceChangeText
+                                                </span>
+                                            </div>
+                                        }
+                                        <h4 class="text-ota-orange fw-bold mb-0 mt-1">@category.FinalPrice.ToString("N0") <span class="fs-6">₫</span></h4>
+                                        <small class="text-success fw-semibold d-block mt-1">
+                                            <i class="bi bi-shield-check me-1"></i>Cọc giữ phòng 30%: @deposit30.ToString("N0") ₫
+                                        </small>
+                                    </div>
+
+                                    @if (category.AvailableCount > 0)
+                                    {
+                                        <a asp-controller="Home" asp-action="SelectRoom" asp-route-roomType="@category.RoomType" class="btn btn-ota-primary px-3 py-2">
+                                            Chọn phòng <i class="bi bi-arrow-right ms-1"></i>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-light text-muted disabled px-3 py-2 border">Tạm hết</button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center py-5">
+                    <div class="bg-white p-5 rounded-4 border">
+                        <i class="bi bi-search fs-1 text-muted mb-3 d-block"></i>
+                        <h5 class="fw-bold">Không tìm thấy hạng phòng phù hợp</h5>
+                        <p class="text-muted">Vui lòng thử chọn lại bộ lọc hoặc bấm xóa bộ lọc để xem toàn bộ danh sách phòng.</p>
+                        <a asp-action="Index" class="btn btn-ota-outline mt-2 px-4">Xem tất cả phòng</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- 4. CAM KẾT THỰC TẾ KHI ĐẶT PHÒNG TẠI VIENIE -->
+<section id="about-section" class="py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold mb-1">CHÍNH SÁCH RÕ RÀNG</span>
+            <h4 class="fw-bold mb-1">An tâm đặt phòng tại Khách sạn Vienie</h4>
+            <p class="text-muted small mb-0">Quy trình đơn giản, thuận tiện cho khách đi công tác, du lịch hoặc nghỉ ngơi cuối tuần</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="p-4 border rounded-4 h-100 bg-white">
+                    <div class="feature-icon-box mb-3">
+                        <i class="bi bi-cash-coin"></i>
+                    </div>
+                    <h6 class="fw-bold mb-2">Đặt cọc giữ phòng 30%</h6>
+                    <p class="small text-muted mb-0">Chỉ cần thanh toán trước 30% để giữ chắc chắn phòng đã chọn, 70% còn lại thanh toán trực tiếp tại quầy lễ tân khi nhận phòng.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="p-4 border rounded-4 h-100 bg-white">
+                    <div class="feature-icon-box mb-3">
+                        <i class="bi bi-arrow-left-right"></i>
+                    </div>
+                    <h6 class="fw-bold mb-2">Đổi / Hủy phòng linh hoạt</h6>
+                    <p class="small text-muted mb-0">Khách hàng có thể tự thao tác đổi sang phòng trống khác hoặc gửi yêu cầu hủy đơn dễ dàng ngay trong mục Lịch sử đặt phòng.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="p-4 border rounded-4 h-100 bg-white">
+                    <div class="feature-icon-box mb-3">
+                        <i class="bi bi-Action"></i>
+                        <i class="bi bi-buildings"></i>
+                    </div>
+                    <h6 class="fw-bold mb-2">Đặt nhiều phòng cùng lúc</h6>
+                    <p class="small text-muted mb-0">Hỗ trợ chọn nhiều phòng trong cùng một lượt đặt cho nhóm bạn hoặc gia đình, áp dụng chung mã giảm giá Voucher tiện lợi.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="p-4 border rounded-4 h-100 bg-white">
+                    <div class="feature-icon-box mb-3">
+                        <i class="bi bi-receipt-cutoff"></i>
+                    </div>
+                    <h6 class="fw-bold mb-2">Giá niêm yết minh bạch</h6>
+                    <p class="small text-muted mb-0">Mọi chi phí tiền phòng, mức giảm giá và số tiền đặt cọc đều hiển thị rõ ràng trước khi xác nhận thanh toán, không phát sinh phí ẩn.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. TIỆN NGHI KHÁCH SẠN & CHƯƠNG TRÌNH ƯU ĐÃI -->
+<section id="service-section" class="py-5 bg-ota-light">
+    <div class="container">
+        <div class="row g-4 align-items-stretch">
+            <!-- 6 Tiện nghi thiết thực -->
+            <div class="col-lg-7">
+                <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold mb-1">TIỆN ÍCH PHỤC VỤ</span>
+                <h4 class="fw-bold mb-3">Tiện nghi thiết yếu tại khách sạn</h4>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="service-bento-card d-flex align-items-center gap-3 h-100">
+                            <div class="feature-icon-box flex-shrink-0"><i class="bi bi-wifi"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-1">WiFi tốc độ cao miễn phí</h6>
+                                <p class="text-muted small mb-0">Phủ sóng toàn bộ các tầng và trong từng phòng nghỉ.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="service-bento-card d-flex align-items-center gap-3 h-100">
+                            <div class="feature-icon-box flex-shrink-0"><i class="bi bi-p-circle"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Bãi giữ xe miễn phí</h6>
+                                <p class="text-muted small mb-0">Khu vực để xe máy & ô tô rộng rãi, có bảo vệ trông coi.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="service-bento-card d-flex align-items-center gap-3 h-100">
+                            <div class="feature-icon-box flex-shrink-0"><i class="bi bi-clock-history"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Lễ tân trực 24/24</h6>
+                                <p class="text-muted small mb-0">Hỗ trợ thủ tục nhận/trả phòng nhanh gọn mọi khung giờ.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="service-bento-card d-flex align-items-center gap-3 h-100">
+                            <div class="feature-icon-box flex-shrink-0"><i class="bi bi-cup-hot"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Điểm tâm & Nước giải khát</h6>
+                                <p class="text-muted small mb-0">Phục vụ cà phê, nước suối, mì/điểm tâm nhẹ tại sảnh.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="service-bento-card d-flex align-items-center gap-3 h-100">
+                            <div class="feature-icon-box flex-shrink-0"><i class="bi bi-stars"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Dọn phòng sạch mỗi ngày</h6>
+                                <p class="text-muted small mb-0">Thay khăn tắm, ga giường và vệ sinh phòng hàng ngày.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="service-bento-card d-flex align-items-center gap-3 h-100">
+                            <div class="feature-icon-box flex-shrink-0"><i class="bi bi-shield-lock"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Thang máy & An ninh 24/7</h6>
+                                <p class="text-muted small mb-0">Di chuyển thuận tiện giữa các tầng, camera an ninh hành lang.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ưu đãi thực tế -->
+            <div id="event-section" class="col-lg-5 d-flex flex-column">
+                <span class="badge bg-danger bg-opacity-10 text-danger fw-semibold mb-1" style="width: max-content;">KHUYẾN MÃI ĐẶT PHÒNG</span>
+                <h4 class="fw-bold mb-3">Ưu đãi dành cho khách lưu trú</h4>
+                <div class="card border rounded-4 overflow-hidden flex-grow-1 shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1590490359683-658d3d23f972?auto=format&fit=crop&w=800&q=80"
+                         class="card-img-top" alt="Ưu đãi khách sạn" style="height: 175px; object-fit: cover;">
+                    <div class="card-body p-4 bg-white d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex gap-2 mb-2">
+                                <span class="badge bg-success">Giảm 15% ngày thường</span>
+                                <span class="badge bg-warning text-dark">Tặng mã Voucher</span>
+                            </div>
+                            <h5 class="fw-bold mb-2">Tiết kiệm hơn khi đặt phòng ngày thường</h5>
+                            <p class="text-muted small mb-3">
+                                Hệ thống tự động giảm <strong>15%</strong> giá phòng vào các ngày trong tuần (Thứ 2 – Thứ 5). Ngoài ra khách hàng có thể áp dụng thêm mã Voucher giảm giá khi thanh toán.
+                            </p>
+                        </div>
+                        <a href="#booking-section" class="btn btn-ota-outline w-100 py-2">
+                            <i class="bi bi-tag-fill me-1"></i>Xem bảng giá ưu đãi hôm nay
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. TUYỂN DỤNG NHÂN SỰ & LIÊN HỆ HỖ TRỢ -->
+<section class="py-5">
+    <div class="container">
+        @if (TempData["RecruitSuccess"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>@TempData["RecruitSuccess"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["RecruitError"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["RecruitError"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="row g-5">
+            <!-- Tuyển dụng động kết nối Admin -->
+            <div id="recruit-section" class="col-lg-7">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <span class="badge bg-success bg-opacity-10 text-success fw-semibold mb-1">TUYỂN DỤNG</span>
+                        <h4 class="fw-bold mb-0">Việc làm tại Khách sạn Vienie</h4>
+                    </div>
+                    @if (userRole == "Admin")
+                    {
+                        <a asp-controller="Admin" asp-action="Recruitments" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold">
+                            <i class="bi bi-gear-fill me-1"></i>Quản lý Tuyển dụng
+                        </a>
+                    }
+                </div>
+                <p class="text-muted small mb-3">Môi trường làm việc thân thiện, ổn định. Ứng viên quan tâm có thể gửi thông tin ứng tuyển trực tiếp bên dưới.</p>
+
+                <div class="d-flex flex-column gap-3">
+                    @if (jobList.Any())
+                    {
+                        foreach (var job in jobList)
+                        {
+                            <div class="job-card">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <h6 class="fw-bold mb-0 text-dark">@job.Title</h6>
+                                            @if (job.IsActive)
+                                            {
+                                                <span class="badge bg-success bg-opacity-10 text-success border border-success">Đang nhận hồ sơ</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary bg-opacity-10 text-secondary border">Tạm ngưng</span>
+                                            }
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-3 small text-muted mb-2">
+                                            <span><i class="bi bi-clock me-1 text-primary"></i>@job.Shift</span>
+                                            <span><i class="bi bi-cash-stack me-1 text-success"></i>Lương: <strong class="text-dark">@job.Salary</strong></span>
+                                        </div>
+                                        <p class="small text-secondary mb-0">
+                                            <strong>Yêu cầu:</strong> @job.Requirements
+                                        </p>
+                                    </div>
+                                    @if (job.IsActive)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-ota-primary btn-sm px-3 py-2 flex-shrink-0"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#applyJobModal"
+                                                onclick="openApplyModal('@job.JobId', '@Html.Raw(job.Title.Replace("'", "\\'"))')">
+                                            <i class="bi bi-send-check me-1"></i>Ứng tuyển
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-light btn-sm px-3 py-2 border text-muted disabled">Đã đủ người</button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="p-4 border rounded-3 bg-white text-center text-muted">
+                            Hiện tại khách sạn đã tuyển đủ nhân sự. Vui lòng quay lại sau!
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Liên hệ hỗ trợ -->
+            <div id="contact-section" class="col-lg-5">
+                <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold mb-1">LIÊN HỆ & HỖ TRỢ</span>
+                <h4 class="fw-bold mb-3">Thông tin liên hệ Khách sạn</h4>
+                <p class="text-muted small mb-3">Cần tư vấn đặt phòng đoàn, hỏi đường hoặc hỗ trợ hóa đơn? Liên hệ trực tiếp với quầy lễ tân:</p>
+
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex align-items-center p-3 border rounded-4 bg-white">
+                        <div class="feature-icon-box me-3 flex-shrink-0">
+                            <i class="bi bi-telephone-fill"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted small d-block">Điện thoại Lễ tân / Zalo (24/7)</span>
+                            <span class="fw-bold fs-5 text-dark">0914 161 843</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center p-3 border rounded-4 bg-white">
+                        <div class="feature-icon-box me-3 flex-shrink-0">
+                            <i class="bi bi-envelope-fill"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted small d-block">Email hỗ trợ khách hàng</span>
+                            <span class="fw-bold text-dark">tranvandangbudop@gmail.com</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center p-3 border rounded-4 bg-white">
+                        <div class="feature-icon-box me-3 flex-shrink-0">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted small d-block">Giờ nhận - trả phòng tiêu chuẩn</span>
+                            <span class="fw-semibold small text-dark">Nhận phòng từ 14:00 • Trả phòng trước 12:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MODAL ỨNG TUYỂN VIỆC LÀM -->
+<div class="modal fade" id="applyJobModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom-0 pb-0">
+                <div>
+                    <span class="badge bg-primary bg-opacity-10 text-primary mb-1">NỘP HỒ SƠ TRỰC TUYẾN</span>
+                    <h5 class="modal-title fw-bold" id="applyModalTitle">Ứng tuyển vị trí</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="Home" asp-action="SubmitApplication" method="post">
+                <div class="modal-body pt-3">
+                    <input type="hidden" name="jobId" id="applyJobPostingId" value="0" />
+                    <input type="hidden" name="jobTitle" id="applyJobTitleInput" value="" />
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Họ và tên ứng viên <span class="text-danger">*</span></label>
+                        <input type="text" name="applicantName" value="@username" class="form-control" required placeholder="Nhập đầy đủ họ và tên..." />
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-bold">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                            <input type="tel" name="phone" class="form-control" required placeholder="VD: 0909123456" />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-bold">Email (nếu có)</label>
+                            <input type="email" name="email" class="form-control" placeholder="example@gmail.com" />
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Giới thiệu bản thân & Kinh nghiệm làm việc</label>
+                        <textarea name="note" rows="3" class="form-control" placeholder="Nêu ngắn gọn ca có thể làm việc, kinh nghiệm trước đây..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-ota-primary px-4">
+                        <i class="bi bi-send-fill me-1"></i>Gửi hồ sơ ứng tuyển
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 7. ĐÁNH GIÁ KHÁCH SẠN TỪ KHÁCH HÀNG -->
+<section id="review-section" class="py-5 bg-ota-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold mb-1">PHẢN HỒI KHÁCH LƯU TRÚ</span>
+                <h4 class="fw-bold mb-1">Đánh giá thực tế từ khách hàng</h4>
+                <p class="text-muted small mb-0">Ý kiến đóng góp giúp Khách sạn Vienie phục vụ tốt hơn mỗi ngày</p>
+            </div>
+            <div class="d-flex align-items-center gap-3 bg-white px-4 py-2 border rounded-4 shadow-sm">
+                <div class="text-center border-end pe-3">
+                    <span class="fs-3 fw-bold text-ota-blue">@avgRating.ToString("0.0")</span>
+                    <span class="text-muted small">/5</span>
+                </div>
+                <div>
+                    <div class="text-warning small">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
+                    </div>
+                    <span class="text-muted small">Dựa trên <strong>@reviewCount</strong> lượt nhận xét</span>
+                </div>
+            </div>
+        </div>
+
+        @if (TempData["ReviewSuccess"] != null)
+        {
+            <div class="alert alert-success mb-4 rounded-3">
+                <i class="bi bi-check-circle-fill me-2"></i>@TempData["ReviewSuccess"]
+            </div>
+        }
+        @if (TempData["ReviewError"] != null)
+        {
+            <div class="alert alert-danger mb-4 rounded-3">
+                <i class="bi bi-exclamation-circle-fill me-2"></i>@TempData["ReviewError"]
+            </div>
+        }
+
+        <div class="row g-4">
+            <!-- Danh sách đánh giá -->
+            <div class="col-lg-7">
+                <div class="d-flex flex-column gap-3">
+                    @if (reviewList.Any())
+                    {
+                        foreach (var rev in reviewList)
+                        {
+                            <div class="p-3 border rounded-4 bg-white shadow-sm">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="fw-bold text-dark"><i class="bi bi-person-circle text-ota-blue me-1"></i>@rev.CustomerName</span>
+                                        <span class="badge bg-light text-secondary border">Phòng @rev.RoomType</span>
+                                    </div>
+                                    <small class="text-muted">@rev.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                                </div>
+                                <div class="text-warning small mb-2">
+                                    @for (int s = 1; s <= 5; s++)
+                                    {
+                                        if (s <= rev.Rating)
+                                        {
+                                            <i class="bi bi-star-fill"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-star text-muted"></i>
+                                        }
+                                    }
+                                </div>
+                                <p class="mb-0 text-dark small">@rev.Comment</p>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="p-4 border rounded-4 bg-white text-center text-muted">
+                            Chưa có đánh giá nào. Hãy là người đầu tiên chia sẻ trải nghiệm lưu trú!
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Form gửi đánh giá mới -->
+            <div class="col-lg-5">
+                <div class="p-4 border rounded-4 bg-white shadow-sm h-100">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-chat-heart-fill text-ota-blue me-2"></i>Gửi nhận xét của bạn</h5>
+                    <form asp-controller="Home" asp-action="SubmitReview" method="post">
+                        <div class="mb-3">
+                            <label class="small fw-semibold text-muted mb-1">Họ và tên</label>
+                            <input type="text" name="customerName" value="@username" class="form-control" required placeholder="Nhập tên của bạn...">
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="small fw-semibold text-muted mb-1">Hạng phòng đã ở</label>
+                                <select name="roomType" class="form-select">
+                                    <option value="Standard">Standard</option>
+                                    <option value="Deluxe">Deluxe</option>
+                                    <option value="Suite">VIP / Suite</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="small fw-semibold text-muted mb-1">Mức độ hài lòng</label>
+                                <select name="rating" class="form-select text-warning fw-bold">
+                                    <option value="5">⭐⭐⭐⭐⭐ (Rất hài lòng)</option>
+                                    <option value="4">⭐⭐⭐⭐ (Hài lòng)</option>
+                                    <option value="3">⭐⭐⭐ (Bình thường)</option>
+                                    <option value="2">⭐⭐ (Cần cải thiện)</option>
+                                    <option value="1">⭐ (Không hài lòng)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="small fw-semibold text-muted mb-1">Nhận xét thực tế</label>
+                            <textarea name="comment" rows="3" class="form-control" required placeholder="Chia sẻ cảm nhận về độ sạch sẽ, máy lạnh, nước nóng, thái độ lễ tân..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-ota-primary w-100 py-2">
+                            <i class="bi bi-send-fill me-2"></i>Gửi đánh giá
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function openApplyModal(jobId, jobTitle) {
+        document.getElementById('applyJobPostingId').value = jobId;
+        document.getElementById('applyJobTitleInput').value = jobTitle;
+        document.getElementById('applyModalTitle').innerText = 'Ứng tuyển: ' + jobTitle;
+    }
+</script>

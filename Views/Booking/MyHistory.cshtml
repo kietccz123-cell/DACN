@@ -1,0 +1,194 @@
+@model IEnumerable<WebQuanLyKhachSan.Models.Booking>
+@{
+    ViewData["Title"] = "Lịch sử đặt phòng";
+}
+
+<div class="container mt-5">
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success rounded-0 mb-3 fw-semibold">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["Message"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-0 mb-3 fw-semibold">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 rounded-0">
+        <div class="card-header bg-primary text-white p-3 rounded-0">
+            <h4 class="mb-0 fw-bold"><i class="bi bi-calendar-check"></i> DANH SÁCH PHÒNG BẠN ĐÃ ĐẶT</h4>
+        </div>
+        <div class="card-body p-4">
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5">
+                    <p class="text-muted fs-5">Bạn chưa đặt phòng nào cả.</p>
+                    <a href="/" class="btn btn-outline-primary rounded-0">Quay lại chọn phòng ngay</a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle border">
+                        <thead class="table-light">
+                            <tr class="text-center">
+                                <th>Mã đơn</th>
+                                <th>Số phòng</th>
+                                <th>Loại phòng</th>
+                                <th>Ngày đặt</th>
+                                <th>Tổng tiền / Đặt cọc</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                decimal total = item.TotalPrice > 0 ? item.TotalPrice : (item.Room?.Price ?? 0);
+                                decimal deposit = item.DepositAmount;
+                                bool hasDeposit = deposit > 0 && deposit < total;
+
+                                <tr class="text-center">
+                                    <td><strong>#@item.BookingId</strong></td>
+                                    <td><span class="badge bg-info text-dark rounded-0">Phòng @(item.Room?.RoomNumber ?? "??")</span></td>
+                                    <td>@item.Room?.RoomType</td>
+                                    <td>@item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        <div class="fw-bold text-dark">@total.ToString("N0") ₫</div>
+                                        @if (hasDeposit)
+                                        {
+                                            <small class="text-primary fw-semibold d-block">Đã cọc 30%: @deposit.ToString("N0") ₫</small>
+                                            @if (item.BookingStatus == "Đang ở" || item.BookingStatus == "Đã hoàn thành" || item.BookingStatus == "Thành công")
+                                            {
+                                                <small class="text-success fw-semibold d-block">Đã đóng nốt 70%: @((total - deposit).ToString("N0")) ₫</small>
+                                            }
+                                            else
+                                            {
+                                                <small class="text-danger fw-semibold d-block">Còn lại (70%): @((total - deposit).ToString("N0")) ₫</small>
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.BookingStatus == "Thành công" || item.BookingStatus == "Đã xác nhận" || item.BookingStatus == "Đã hoàn thành")
+                                        {
+                                            <span class="badge bg-success rounded-0">@item.BookingStatus</span>
+                                        }
+                                        else if (item.BookingStatus != null && item.BookingStatus.Contains("Cọc"))
+                                        {
+                                            <span class="badge bg-primary rounded-0">@item.BookingStatus</span>
+                                        }
+                                        else if (item.BookingStatus != null && item.BookingStatus.Contains("Chờ"))
+                                        {
+                                            <span class="badge bg-warning text-dark rounded-0">@item.BookingStatus</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger rounded-0">@item.BookingStatus</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                            @if (item.BookingStatus != null && item.BookingStatus.Contains("Chờ xác nhận"))
+                                            {
+                                                <form asp-action="ChangeRoom" method="post" onsubmit="return confirm('Kiệt có chắc muốn chọn phòng khác không?')">
+                                                    <input type="hidden" name="id" value="@item.BookingId" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary rounded-0 fw-bold">Đổi phòng</button>
+                                                </form>
+
+                                                <form asp-action="CancelBooking" method="post" onsubmit="return confirm('Kiệt có chắc muốn hủy đơn đặt phòng này không?')">
+                                                    <input type="hidden" name="id" value="@item.BookingId" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-0 fw-bold">Hủy đơn</button>
+                                                </form>
+                                            }
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-warning text-dark rounded-0 fw-bold btn-open-review"
+                                                    data-booking-id="@item.BookingId"
+                                                    data-room-type="@(item.Room?.RoomType ?? "Standard")"
+                                                    data-customer-name="@(item.FullName ?? "")">
+                                                <i class="bi bi-star-fill text-warning me-1"></i>Đánh giá
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- MODAL GỬI ĐÁNH GIÁ KHÁCH SẠN -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-0">
+            <form asp-controller="Home" asp-action="SubmitReview" method="post">
+                <div class="modal-header bg-primary text-white rounded-0">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-star-fill text-warning me-2"></i>ĐÁNH GIÁ TRẢI NGHIỆM PHÒNG</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" name="bookingId" id="modalBookingId" />
+                    <input type="hidden" name="returnUrl" value="/Booking/MyHistory" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Tên của bạn</label>
+                        <input type="text" name="customerName" id="modalCustomerName" class="form-control" required placeholder="Nhập tên của bạn..." />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Hạng phòng đánh giá</label>
+                        <input type="text" name="roomType" id="modalRoomType" class="form-control" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Mức độ hài lòng (Số sao)</label>
+                        <select name="rating" class="form-select fw-semibold text-warning">
+                            <option value="5">⭐⭐⭐⭐⭐ (5 sao - Tuyệt vời)</option>
+                            <option value="4">⭐⭐⭐⭐ (4 sao - Rất tốt)</option>
+                            <option value="3">⭐⭐⭐ (3 sao - Hài lòng)</option>
+                            <option value="2">⭐⭐ (2 sao - Trung bình)</option>
+                            <option value="1">⭐ (1 sao - Cần cải thiện)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label fw-bold small">Nhận xét chi tiết</label>
+                        <textarea name="comment" rows="3" class="form-control" required placeholder="Chia sẻ cảm nhận của bạn về phòng và dịch vụ tại Hotel Vienie..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary rounded-0" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary rounded-0 fw-bold">Gửi đánh giá</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const reviewBtns = document.querySelectorAll(".btn-open-review");
+        const modalEl = document.getElementById("reviewModal");
+        reviewBtns.forEach(btn => {
+            btn.addEventListener("click", function () {
+                document.getElementById("modalBookingId").value = this.getAttribute("data-booking-id") || "";
+                document.getElementById("modalRoomType").value = this.getAttribute("data-room-type") || "Standard";
+                document.getElementById("modalCustomerName").value = this.getAttribute("data-customer-name") || "";
+                const modal = new bootstrap.Modal(modalEl);
+                modal.show();
+            });
+        });
+    });
+</script>
+
+<style>
+    /* Ép tất cả badge và nút về góc vuông sắc cạnh */
+    .badge, .btn, .card, .card-header, .form-control {
+        border-radius: 0 !important;
+    }
+</style>

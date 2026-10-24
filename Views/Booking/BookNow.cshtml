@@ -1,0 +1,468 @@
+@model WebQuanLyKhachSan.Models.Room
+@{
+    ViewData["Title"] = "Xác nhận đặt phòng - Hotel Vienie";
+
+    // Logic chọn ảnh (Giữ nguyên gốc)
+    string roomImgUrl = "";
+    if (Model.RoomType.Contains("VIP") || Model.RoomType.Contains("Suite")) {
+        roomImgUrl = "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=800&q=80";
+    } 
+    else if (Model.RoomType.Contains("Deluxe")) {
+        roomImgUrl = "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80";
+    } 
+    else {
+        roomImgUrl = "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80";
+    }
+
+    var otherRooms = ViewBag.OtherAvailableRooms as List<WebQuanLyKhachSan.Models.Room> ?? new List<WebQuanLyKhachSan.Models.Room>();
+    var selectedExtraIds = ViewBag.SelectedExtraRoomIds as List<int> ?? new List<int>();
+}
+
+<div class="container py-5 mt-5 fade-in-up">
+    <div class="row justify-content-center">
+        <div class="col-lg-11">
+            <div class="card border-0 shadow-lg booking-card-wrapper overflow-hidden">
+                <div class="row g-0">
+                    
+                    <!-- CỘT TRÁI: THÔNG TIN PHÒNG & FORM ĐẶT LỊCH -->
+                    <div class="col-md-7 border-end" style="background: #ffffff;">
+                        <div class="row g-0 h-100">
+                            <!-- Ảnh phòng -->
+                            <div class="col-sm-5 d-none d-sm-block position-relative">
+                                <img src="@roomImgUrl" class="img-fluid h-100 object-fit-cover w-100" alt="Room Image">
+                                <div class="position-absolute bottom-0 start-0 w-100 p-3 text-white" style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);">
+                                    <h5 class="fw-bold mb-0" style="font-family: 'Playfair Display', serif;">@Model.RoomType</h5>
+                                </div>
+                            </div>
+                            
+                            <!-- Form nhập liệu -->
+                            <div class="col-sm-7 p-4 p-lg-5 d-flex flex-column justify-content-center">
+                                <div class="mb-4">
+                                    <h6 class="text-uppercase fw-bold mb-2" style="color: #D4AF37; letter-spacing: 2px; font-size: 0.8rem;">Bước cuối cùng</h6>
+                                    <h2 class="fw-bold mb-0 luxury-heading">PHÒNG @Model.RoomNumber</h2>
+                                    <div class="gold-divider mt-2 mb-3"></div>
+                                </div>
+                                
+                                <form asp-action="ConfirmBooking" method="post" id="bookingForm">
+                                    <input type="hidden" name="roomId" value="@Model.RoomId" />
+                                    <!-- Input ẩn lưu tổng tiền cuối cùng sau khi cộng dịch vụ và trừ voucher -->
+                                    <input type="hidden" name="totalAmount" id="hidden-total-amount" value="@Model.Price" />
+                                    <!-- Input ẩn lưu tiền cọc -->
+                                    <input type="hidden" name="depositAmount" id="hidden-deposit-amount" value="@Model.Price" />
+                                    <!-- Input ẩn lưu mã voucher gửi về Controller -->
+                                    <input type="hidden" name="appliedVoucherCode" id="AppliedVoucherCode" />
+
+                                    <!-- THÔNG TIN KHÁCH HÀNG -->
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-12">
+                                            <label class="small fw-bold text-muted text-uppercase mb-1">Họ và Tên</label>
+                                            <input type="text" name="fullName" class="form-control luxury-input" required placeholder="Ví dụ: Kiệt Hồ">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="small fw-bold text-muted text-uppercase mb-1">Số điện thoại</label>
+                                            <input type="tel" name="phone" class="form-control luxury-input" required placeholder="09xx...">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="small fw-bold text-muted text-uppercase mb-1">Email</label>
+                                            <input type="email" name="email" class="form-control luxury-input" required placeholder="name@domain.com">
+                                        </div>
+                                    </div>
+
+                                    <!-- CHỌN NGÀY -->
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-6">
+                                            <label class="small fw-bold text-muted text-uppercase mb-1"><i class="bi bi-calendar-check text-success me-1"></i>Ngày nhận</label>
+                                            <input type="date" name="checkIn" class="form-control luxury-input" required>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="small fw-bold text-muted text-uppercase mb-1"><i class="bi bi-calendar-x text-danger me-1"></i>Ngày trả</label>
+                                            <input type="date" name="checkOut" class="form-control luxury-input" required>
+                                        </div>
+                                    </div>
+
+                                    <!-- ĐẶT NHIỀU PHÒNG CÙNG LÚC -->
+                                    @if (otherRooms.Any())
+                                    {
+                                        <div class="mb-4">
+                                            <label class="small fw-bold text-muted text-uppercase mb-2">
+                                                <i class="bi bi-building-add text-primary me-1"></i>Đặt thêm phòng cùng đơn (Tùy chọn)
+                                            </label>
+                                            <div class="p-2 border rounded-3" style="max-height: 135px; overflow-y: auto; background: #fcfcfc;">
+                                                @foreach (var r in otherRooms)
+                                                {
+                                                    bool isPreChecked = selectedExtraIds.Contains(r.RoomId);
+                                                    <div class="form-check py-1 px-4 border-bottom">
+                                                        <input class="form-check-input extra-room-checkbox" type="checkbox"
+                                                               name="extraRoomIds" value="@r.RoomId"
+                                                               data-room-price="@((long)r.Price)"
+                                                               data-room-label="Phòng @r.RoomNumber"
+                                                               id="extraRoom_@r.RoomId"
+                                                               @(isPreChecked ? "checked" : "")>
+                                                        <label class="form-check-label d-flex justify-content-between w-100 small" for="extraRoom_@r.RoomId">
+                                                            <span><strong>Phòng @r.RoomNumber</strong> (@r.RoomType)</span>
+                                                            <span class="text-warning fw-bold">+@r.Price.ToString("N0") ₫</span>
+                                                        </label>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <!-- NHẬP MÃ GIẢM GIÁ (VOUCHER) -->
+                                    <div class="mb-4">
+                                        <label class="small fw-bold text-muted text-uppercase mb-1"><i class="bi bi-tag text-warning me-1"></i>Mã giảm giá</label>
+                                        <div class="input-group">
+                                            <input type="text" id="voucherCodeInput" class="form-control luxury-input" placeholder="Nhập mã ưu đãi (nếu có)">
+                                            <button type="button" id="btnApplyVoucher" class="btn btn-outline-warning text-dark fw-bold px-4" style="border-color: #D4AF37;">Áp dụng</button>
+                                        </div>
+                                        <small id="voucherMessage" class="form-text mt-1 d-block fw-semibold"></small>
+                                    </div>
+
+                                    <!-- PHƯƠNG THỨC THANH TOÁN -->
+                                    <div class="mb-4">
+                                        <p class="fw-bold small text-muted text-uppercase mb-2">Thanh toán</p>
+                                        <div class="d-flex gap-3">
+                                            <label class="payment-method-card flex-fill text-center p-3 border rounded-3 position-relative cursor-pointer">
+                                                <input class="form-check-input position-absolute top-0 end-0 m-2" type="radio" name="paymentMethod" value="Cash" id="payCash" checked>
+                                                <i class="bi bi-cash-stack fs-3 d-block mb-1 text-secondary"></i>
+                                                <span class="small fw-bold d-block">Tại quầy</span>
+                                            </label>
+                                            <label class="payment-method-card flex-fill text-center p-3 border rounded-3 position-relative cursor-pointer">
+                                                <input class="form-check-input position-absolute top-0 end-0 m-2" type="radio" name="paymentMethod" value="VNPay" id="payVnPay">
+                                                <img src="https://cdn.haitrieu.com/wp-content/uploads/2022/10/Logo-VNPAY-QR-1.png" width="40" class="d-block mx-auto mb-2 mt-1" alt="VNPAY">
+                                                <span class="small fw-bold d-block">VNPAY</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- TÙY CHỌN THANH TOÁN TOÀN BỘ HOẶC ĐẶT CỌC 30% -->
+                                    <div class="mb-4" id="depositOptionDiv">
+                                        <p class="fw-bold small text-muted text-uppercase mb-2">Hình thức thanh toán / Đặt cọc</p>
+                                        <select class="form-select luxury-input" name="paymentOption" id="paymentOption">
+                                            <option value="Full">Thanh toán toàn bộ (100%)</option>
+                                            <option value="Deposit">Đặt cọc giữ phòng trước (30%)</option>
+                                        </select>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-luxury w-100 py-3 fw-bold shadow">
+                                        HOÀN TẤT ĐẶT PHÒNG <i class="bi bi-arrow-right ms-2"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CỘT PHẢI: DỊCH VỤ ĐI KÈM & TỔNG TIỀN -->
+                    <div class="col-md-5 p-4 p-lg-5 d-flex flex-column" style="background: #FAFAFA;">
+                        <h5 class="fw-bold mb-2 text-uppercase" style="letter-spacing: 1px; color: #2C3E50;">
+                            <i class="bi bi-stars text-warning me-2"></i>Nâng tầm trải nghiệm
+                        </h5>
+                        <p class="text-muted small mb-4">Tùy chọn thêm các dịch vụ cao cấp trong thời gian lưu trú:</p>
+
+                        <div class="services-wrapper flex-grow-1">
+                            <label class="service-item d-flex justify-content-between align-items-center p-3 mb-3 bg-white shadow-sm rounded-3 cursor-pointer">
+                                <div class="d-flex align-items-center">
+                                    <input class="form-check-input custom-checkbox me-3 border-secondary service-checkbox" type="checkbox" name="selectedServices" value="Khăn tắm" data-price="20000">
+                                    <div>
+                                        <span class="fw-bold d-block text-dark">Khăn tắm sạch</span>
+                                        <small class="text-muted">Set 2 cái tiêu chuẩn</small>
+                                    </div>
+                                </div>
+                                <span class="badge bg-light text-dark border">+20k ₫</span>
+                            </label>
+
+                            <label class="service-item d-flex justify-content-between align-items-center p-3 mb-3 bg-white shadow-sm rounded-3 cursor-pointer">
+                                <div class="d-flex align-items-center">
+                                    <input class="form-check-input custom-checkbox me-3 border-secondary service-checkbox" type="checkbox" name="selectedServices" value="Nước ngọt" data-price="30000">
+                                    <div>
+                                        <span class="fw-bold d-block text-dark">Nước ngọt</span>
+                                        <small class="text-muted">Combo 2 lon ướp lạnh</small>
+                                    </div>
+                                </div>
+                                <span class="badge bg-light text-dark border">+30k ₫</span>
+                            </label>
+
+                            <label class="service-item d-flex justify-content-between align-items-center p-3 mb-3 bg-white shadow-sm rounded-3 cursor-pointer">
+                                <div class="d-flex align-items-center">
+                                    <input class="form-check-input custom-checkbox me-3 border-secondary service-checkbox" type="checkbox" name="selectedServices" value="Kem đánh răng" data-price="15000">
+                                    <div>
+                                        <span class="fw-bold d-block text-dark">Vệ sinh cá nhân</span>
+                                        <small class="text-muted">Bộ kem & Bàn chải xịn</small>
+                                    </div>
+                                </div>
+                                <span class="badge bg-light text-dark border">+15k ₫</span>
+                            </label>
+
+                            <label class="service-item d-flex justify-content-between align-items-center p-3 mb-3 bg-white shadow-sm rounded-3 cursor-pointer">
+                                <div class="d-flex align-items-center">
+                                    <input class="form-check-input custom-checkbox me-3 border-secondary service-checkbox" type="checkbox" name="selectedServices" value="Ăn sáng" data-price="100000">
+                                    <div>
+                                        <span class="fw-bold d-block text-dark">Bữa sáng tại phòng</span>
+                                        <small class="text-muted">Phục vụ tận giường</small>
+                                    </div>
+                                </div>
+                                <span class="badge bg-light text-dark border">+100k ₫</span>
+                            </label>
+                        </div>
+
+                        <!-- KHUNG HIỂN THỊ TỔNG TIỀN & CHI TIẾT GIẢM GIÁ -->
+                        <div class="mt-auto pt-4">
+                            <div class="p-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #FDFCF0 0%, #f4ebd0 100%); border: 1px solid rgba(212, 175, 55, 0.3);">
+                                <div class="mb-2 d-flex justify-content-between text-muted small">
+                                    <span>Giá phòng (<span id="room-count-display">1</span> phòng):</span>
+                                    <span><span id="base-price-display">@Model.Price.ToString("N0")</span> ₫</span>
+                                </div>
+                                <div id="service-row" class="mb-2 d-flex justify-content-between text-muted small" style="display: none !important;">
+                                    <span>Dịch vụ thêm:</span>
+                                    <span>+<span id="service-price-display">0</span> ₫</span>
+                                </div>
+                                <div id="discount-row" class="mb-2 d-flex justify-content-between text-success small fw-bold" style="display: none !important;">
+                                    <span>Giảm giá voucher:</span>
+                                    <span>-<span id="discount-price-display">0</span> ₫</span>
+                                </div>
+                                <hr class="my-2 text-warning opacity-25">
+                                
+                                <div class="d-flex justify-content-between align-items-end">
+                                    <div>
+                                        <p class="mb-1 text-muted small fw-bold text-uppercase">Tổng tiền phòng</p>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-wallet2 text-warning fs-4 me-2"></i>
+                                            <h3 class="fw-bold text-dark mb-0" style="font-family: 'Inter', sans-serif;"><span id="total-price-display">@Model.Price.ToString("N0")</span> ₫</h3>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Hiển thị tiền cọc 30% -->
+                                <div id="deposit-row" class="mt-3 pt-3" style="display: none !important; border-top: 1px dashed rgba(212, 175, 55, 0.5);">
+                                    <div>
+                                        <p class="mb-1 text-danger small fw-bold text-uppercase">
+                                            <i class="bi bi-lightning-charge-fill me-1"></i> Cần thanh toán cọc trước (30%)
+                                        </p>
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <h2 class="fw-bold text-danger mb-0" style="font-family: 'Inter', sans-serif;"><span id="deposit-price-display">0</span> ₫</h2>
+                                            <small class="text-muted">Còn lại (70%): <span id="remaining-price-display">0</span> ₫</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p class="small text-muted mt-3 mb-0 pt-2" style="border-top: 1px solid rgba(212, 175, 55, 0.2);">
+                                    <i class="bi bi-info-circle me-1"></i> Giá đã bao gồm thuế & phí dịch vụ.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JAVASCRIPT LOGIC XỬ LÝ DỊCH VỤ, ĐẶT NHIỀU PHÒNG, VOUCHER & ĐẶT CỌC REAL-TIME -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const primaryRoomPrice = @((long)Model.Price);
+        const displayElement = document.getElementById('total-price-display');
+        const basePriceDisplay = document.getElementById('base-price-display');
+        const roomCountDisplay = document.getElementById('room-count-display');
+        const hiddenInput = document.getElementById('hidden-total-amount');
+        
+        // Elements cho chức năng Cọc
+        const hiddenDepositAmount = document.getElementById('hidden-deposit-amount');
+        const depositRow = document.getElementById('deposit-row');
+        const depositPriceDisplay = document.getElementById('deposit-price-display');
+        const remainingPriceDisplay = document.getElementById('remaining-price-display');
+        const payCash = document.getElementById('payCash');
+        const payVnPay = document.getElementById('payVnPay');
+        const paymentOption = document.getElementById('paymentOption');
+
+        const checkboxes = document.querySelectorAll('.service-checkbox');
+        const extraRoomCheckboxes = document.querySelectorAll('.extra-room-checkbox');
+        let currentDiscount = 0; // Lưu số tiền đang được giảm từ voucher
+
+        function getCombinedRoomBasePrice() {
+            let roomTotal = primaryRoomPrice;
+            let count = 1;
+            extraRoomCheckboxes.forEach(cb => {
+                if (cb.checked) {
+                    roomTotal += parseInt(cb.getAttribute('data-room-price')) || 0;
+                    count++;
+                }
+            });
+            if (roomCountDisplay) roomCountDisplay.innerText = count;
+            if (basePriceDisplay) basePriceDisplay.innerText = roomTotal.toLocaleString('vi-VN');
+            return roomTotal;
+        }
+
+        // Lắng nghe sự kiện đổi phương thức thanh toán & đặt cọc
+        payCash.addEventListener('change', calculateFinalTotal);
+        payVnPay.addEventListener('change', calculateFinalTotal);
+        paymentOption.addEventListener('change', calculateFinalTotal);
+        extraRoomCheckboxes.forEach(cb => cb.addEventListener('change', calculateFinalTotal));
+
+        function calculateFinalTotal() {
+            const combinedRoomPrice = getCombinedRoomBasePrice();
+
+            let extraPrice = 0;
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    extraPrice += parseInt(cb.getAttribute('data-price')) || 0;
+                }
+            });
+
+            // Hiển thị tiền dịch vụ thêm nếu có
+            const serviceRow = document.getElementById('service-row');
+            const serviceDisplay = document.getElementById('service-price-display');
+            if (extraPrice > 0) {
+                serviceRow.style.setProperty('display', 'flex', 'important');
+                serviceDisplay.innerText = extraPrice.toLocaleString('vi-VN');
+            } else {
+                serviceRow.style.setProperty('display', 'none', 'important');
+            }
+
+            // Tính TỔNG TIỀN = (Giá các phòng + Dịch vụ) - Tiền giảm voucher
+            let total = (combinedRoomPrice + extraPrice) - currentDiscount;
+            if (total < 0) total = 0;
+
+            displayElement.innerText = total.toLocaleString('vi-VN');
+            if(hiddenInput) hiddenInput.value = total;
+
+            // Tính TIỀN CỌC (Deposit 30%)
+            let depositToPay = total;
+            if (paymentOption.value === 'Deposit') {
+                depositToPay = Math.round(total * 0.3); // Cọc 30%
+                depositRow.style.setProperty('display', 'block', 'important');
+            } else {
+                depositRow.style.setProperty('display', 'none', 'important');
+            }
+
+            depositPriceDisplay.innerText = depositToPay.toLocaleString('vi-VN');
+            if (remainingPriceDisplay) {
+                remainingPriceDisplay.innerText = Math.max(0, total - depositToPay).toLocaleString('vi-VN');
+            }
+            if(hiddenDepositAmount) hiddenDepositAmount.value = depositToPay;
+        }
+
+        // Lắng nghe sự kiện tick chọn dịch vụ
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', calculateFinalTotal);
+        });
+
+        // Xử lý sự kiện bấm nút Áp dụng Voucher qua AJAX
+        document.getElementById('btnApplyVoucher').addEventListener('click', function () {
+            let code = document.getElementById('voucherCodeInput').value;
+            let msgElement = document.getElementById('voucherMessage');
+
+            if (!code.trim()) {
+                msgElement.className = "form-text text-danger mt-1 fw-semibold";
+                msgElement.innerText = "Vui lòng nhập mã giảm giá.";
+                return;
+            }
+
+            const currentRoomBase = getCombinedRoomBasePrice();
+
+            // Gọi API kiểm tra mã giảm giá
+            fetch('/Booking/ApplyVoucher?code=' + encodeURIComponent(code) + '&totalAmount=' + currentRoomBase, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    msgElement.className = "form-text text-success mt-1 fw-semibold";
+                    msgElement.innerText = data.message;
+
+                    currentDiscount = data.discountAmount;
+
+                    // Hiển thị dòng giảm giá
+                    document.getElementById('discount-row').style.setProperty('display', 'flex', 'important');
+                    document.getElementById('discount-price-display').innerText = currentDiscount.toLocaleString('vi-VN');
+                    
+                    // Gán mã vào input ẩn để gửi về CSDL khi submit
+                    document.getElementById('AppliedVoucherCode').value = code;
+
+                    // Tính lại toàn bộ tổng tiền và tiền cọc
+                    calculateFinalTotal();
+                } else {
+                    msgElement.className = "form-text text-danger mt-1 fw-semibold";
+                    msgElement.innerText = data.message;
+                }
+            })
+            .catch(error => {
+                console.error('Lỗi kết nối:', error);
+            });
+        });
+
+        // Tính lần đầu khi load trang (nếu có chọn sẵn nhiều phòng từ SelectRoom)
+        calculateFinalTotal();
+    });
+</script>
+
+<!-- CSS NÂNG CẤP GIAO DIỆN -->
+<style>
+    /* Hoạt ảnh load trang */
+    .fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .booking-card-wrapper { border-radius: 20px; }
+    .luxury-heading { font-family: 'Playfair Display', serif; color: #2C3E50; }
+    .gold-divider { height: 3px; width: 60px; background-color: #D4AF37; border-radius: 5px; }
+    .cursor-pointer { cursor: pointer; }
+    .object-fit-cover { object-fit: cover; }
+
+    /* Custom Input Form */
+    .luxury-input {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 12px 15px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background-color: #fcfcfc;
+    }
+    .luxury-input:focus {
+        border-color: #D4AF37;
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.15);
+        background-color: #ffffff;
+        outline: none;
+    }
+
+    /* Nút Đặt phòng */
+    .btn-luxury {
+        background-color: #2C3E50;
+        color: #ffffff;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        border: 2px solid #2C3E50;
+    }
+    .btn-luxury:hover {
+        background-color: #ffffff;
+        color: #2C3E50;
+        transform: translateY(-2px);
+    }
+
+    /* Hiệu ứng chọn Phương thức thanh toán */
+    .payment-method-card { transition: all 0.2s ease; border: 2px solid transparent !important; }
+    .payment-method-card:hover { border-color: #D4AF37 !important; background-color: #FDFCF0; }
+    .payment-method-card:has(input:checked) {
+        border-color: #D4AF37 !important;
+        background-color: #FDFCF0;
+        box-shadow: 0 4px 10px rgba(212, 175, 55, 0.15);
+    }
+    .payment-method-card input:checked { background-color: #D4AF37; border-color: #D4AF37; }
+
+    /* Hiệu ứng khối Dịch vụ đi kèm */
+    .service-item { border: 1px solid #f0f0f0; transition: all 0.3s ease; }
+    .service-item:hover {
+        transform: translateX(5px);
+        border-color: #D4AF37;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05) !important;
+    }
+    .service-item:has(input:checked) { border-color: #D4AF37; background-color: #FDFCF0 !important; }
+    .custom-checkbox { width: 20px; height: 20px; cursor: pointer; }
+    .custom-checkbox:checked { background-color: #D4AF37; border-color: #D4AF37; }
+</style>

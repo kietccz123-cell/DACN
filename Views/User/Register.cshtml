@@ -1,0 +1,53 @@
+@model WebQuanLyKhachSan.Models.User
+@{
+    ViewData["Title"] = "Đăng ký thành viên - Hotel Vienie";
+}
+
+<div class="container mt-5 py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <h2 class="text-center mb-4 fw-bold" style="font-family: 'Playfair Display', serif; color: #2C3E50;">Đăng ký thành viên</h2>
+            
+            <form asp-action="Register" method="post" class="card p-4 shadow-lg border-0" style="border-radius: 15px;">
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger small p-2">@ViewBag.Error</div>
+                }
+
+                <div class="form-group mb-3">
+                    <label class="fw-bold small mb-1">Họ và tên</label>
+                    <input asp-for="FullName" class="form-control shadow-sm" placeholder="Nhập họ và tên đầy đủ" required />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="fw-bold small mb-1">Email</label>
+                    <input asp-for="Email" type="email" class="form-control shadow-sm" placeholder="example@gmail.com" required />
+                </div>
+
+                @* Ô NHẬP SỐ ĐIỆN THOẠI MỚI *@
+                <div class="form-group mb-3">
+                    <label class="fw-bold small mb-1">Số điện thoại</label>
+                    <input asp-for="PhoneNumber" class="form-control shadow-sm" placeholder="Nhập số điện thoại liên hệ" required />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="fw-bold small mb-1">Tên đăng nhập</label>
+                    <input asp-for="Username" class="form-control shadow-sm" placeholder="Nhập tên tài khoản" required />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="fw-bold small mb-1">Mật khẩu</label>
+                    <input asp-for="Password" type="password" class="form-control shadow-sm" placeholder="Nhập mật khẩu" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold mt-3 shadow" style="background: #2C3E50; border: none; border-radius: 8px;">
+                    ĐĂNG KÝ NGAY
+                </button>
+
+                <div class="text-center mt-4">
+                    <p class="small text-muted">Đã có tài khoản? <a href="/User/Login" class="text-decoration-none fw-bold" style="color: #D4AF37;">Đăng nhập ngay</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

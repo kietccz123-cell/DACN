@@ -1,0 +1,94 @@
+@model WebQuanLyKhachSan.Models.Room
+
+@{
+    ViewData["Title"] = "Thêm Phòng Mới";
+    Layout = "_Layout"; 
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-9">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header text-center py-4" style="background-color: var(--charcoal); color: var(--gold);">
+                    <h3 class="fw-bold mb-0" style="font-family: 'Playfair Display', serif;">
+                        <i class="bi bi-plus-circle-dotted me-2"></i>THÊM PHÒNG MỚI
+                    </h3>
+                </div>
+
+                <div class="card-body p-5 bg-white">
+                    <form asp-action="CreateRoom" method="post" enctype="multipart/form-data">
+                        
+                        <div class="row g-4">
+                            <div class="col-md-6 border-end pe-md-4">
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold text-muted small">SỐ PHÒNG</label>
+                                    <input asp-for="RoomNumber" class="form-control form-control-lg bg-light" placeholder="VD: 101, VIP-202..." required />
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold text-muted small">HẠNG PHÒNG</label>
+                                    <select asp-for="RoomType" class="form-select form-select-lg bg-light" required>
+                                        <option value="Standard">Standard (Tiêu chuẩn)</option>
+                                        <option value="Deluxe">Deluxe (Cao cấp)</option>
+                                        <option value="Suite">Suite (Thương gia)</option>
+                                        <option value="VIP">VIP (Hoàng gia)</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold text-muted small">GIÁ TIỀN (VNĐ/ĐÊM)</label>
+                                    <div class="input-group">
+                                        <input asp-for="Price" type="number" class="form-control form-control-lg bg-light" placeholder="VD: 900000" required />
+                                        <span class="input-group-text bg-white fw-bold">₫</span>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold text-muted small">TRẠNG THÁI</label>
+                                    <select asp-for="Status" class="form-select form-select-lg bg-light">
+                                        <option value="Trống">Phòng Trống</option>
+                                        <option value="Đã đặt">Đã đặt / Đang bảo trì</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 ps-md-4">
+                                <label class="form-label fw-bold text-muted small">HÌNH ẢNH MINH HỌA</label>
+                                
+                                <div class="mb-3 rounded-4 overflow-hidden bg-light d-flex align-items-center justify-content-center border" style="height: 260px;">
+                                    <img id="imagePreview" src="https://via.placeholder.com/400x300?text=Ch%C6%B0a+ch%E1%BB%8Dn+%E1%BA%A3nh" alt="Ảnh xem trước" style="max-width: 100%; max-height: 100%; object-fit: cover;" />
+                                </div>
+
+                                <input type="file" name="imageUpload" class="form-control" accept="image/*" onchange="previewFile(event)" />
+                                <small class="text-muted d-block mt-2"><i class="bi bi-info-circle me-1"></i>Hỗ trợ định dạng: JPG, PNG, JPEG.</small>
+                            </div>
+                        </div>
+
+                        <hr class="my-4 opacity-25">
+
+                        <div class="d-flex gap-3 justify-content-end">
+                            <a asp-action="Rooms" class="btn btn-outline-dark fw-bold px-4 py-2">QUAY LẠI</a>
+                            <button type="submit" class="btn fw-bold px-5 py-2 shadow-sm" style="background-color: var(--gold); color: white;">
+                                <i class="bi bi-floppy-fill me-2"></i>LƯU DỮ LIỆU
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Hàm này giúp ảnh hiển thị ngay lập tức trên web khi vừa chọn file xong
+    function previewFile(event) {
+        var reader = new FileReader();
+        reader.onload = function(){
+            var output = document.getElementById('imagePreview');
+            output.src = reader.result;
+        };
+        if(event.target.files[0]){
+            reader.readAsDataURL(event.target.files[0]);
+        }
+    }
+</script>
