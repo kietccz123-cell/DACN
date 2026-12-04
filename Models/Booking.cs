@@ -26,6 +26,13 @@ namespace WebQuanLyKhachSan.Models
         
         public string? BookingStatus { get; set; } 
 
+        [NotMapped]
+        public string? Status 
+        { 
+            get => BookingStatus; 
+            set => BookingStatus = value; 
+        } 
+
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         // --- CẬP NHẬT THÊM DẤU ? ĐỂ KHÔNG BỊ LỖI NULL ---

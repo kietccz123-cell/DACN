@@ -79,6 +79,25 @@ namespace WebQuanLyKhachSan.Controllers
             if (voucher.UsedCount >= voucher.UsageLimit)
                 return Json(new { success = false, message = "Mã giảm giá đã hết lượt sử dụng." });
 
+            // [BẢO MẬT VOUCHER THEO HẠNG KHÁCH HÀNG]: Mã VIP hoặc giảm sâu (>25%) chỉ dành cho khách đã từng đặt phòng
+            string codeUpper = voucher.Code.ToUpperInvariant();
+            if (codeUpper.Contains("VIP") || codeUpper.Contains("TRIAN") || voucher.DiscountPercent > 25)
+            {
+                var username = HttpContext.Session.GetString("Username");
+                var currentUser = !string.IsNullOrEmpty(username)
+                    ? await _context.Users.FirstOrDefaultAsync(u => u.Username == username)
+                    : null;
+
+                int prevBookings = currentUser != null
+                    ? await _context.Bookings.CountAsync(b => b.UserId == currentUser.UserId && b.BookingStatus != "Đã hủy" && b.BookingStatus != "Chờ hủy")
+                    : 0;
+
+                if (currentUser == null || (currentUser.Role != "Admin" && prevBookings < 1))
+                {
+                    return Json(new { success = false, message = "Mã giảm giá đặc biệt này chỉ áp dụng cho Khách hàng Thân thiết đã từng lưu trú tại khách sạn!" });
+                }
+            }
+
             // Tính toán số tiền được giảm
             decimal discountAmount = totalAmount * (voucher.DiscountPercent / 100m);
             if (discountAmount > voucher.MaxDiscountAmount)
@@ -304,7 +323,10 @@ namespace WebQuanLyKhachSan.Controllers
             // Xử lý VNPay với số tiền cần thanh toán ngay (Toàn bộ hoặc Cọc 30%)
             if (paymentMethod == "VNPay" && createdBookingIds.Any())
             {
-                string vnp_Returnurl = _configuration["VnPayConfig:ReturnUrl"];
+                string reqScheme = Request.Headers["X-Forwarded-Proto"].FirstOrDefault() ?? Request.Scheme;
+                string vnp_Returnurl = Request.Host.HasValue
+                    ? $"{reqScheme}://{Request.Host}/Booking/VnPayReturn"
+                    : (_configuration["VnPayConfig:ReturnUrl"] ?? "http://localhost:5194/Booking/VnPayReturn");
                 string vnp_Url = _configuration["VnPayConfig:BaseUrl"];
                 string vnp_TmnCode = _configuration["VnPayConfig:TmnCode"];
                 string vnp_HashSecret = _configuration["VnPayConfig:HashSecret"];

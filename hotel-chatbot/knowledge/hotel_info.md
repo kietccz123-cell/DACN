@@ -18,10 +18,17 @@
 - Dịch vụ dọn phòng mỗi ngày: Thay khăn tắm sạch sẽ, ga giường và vệ sinh phòng nghỉ hằng ngày.
 - Thang máy & An ninh 24/7: Hệ thống camera an ninh các hành lang, di chuyển tiện lợi giữa các tầng.
 
-## 4. Các hạng phòng
-- Phòng Standard (Tiêu chuẩn): Giá từ 500.000 ₫/đêm, phù hợp cho 1-2 người, đầy đủ tiện nghi thiết yếu, máy lạnh, tivi, nước nóng lạnh.
-- Phòng Deluxe (Cao cấp): Giá từ 900.000 ₫/đêm, không gian rộng rãi, thoáng mát, giường đôi êm ái, bàn làm việc, view đẹp.
-- Phòng VIP / Suite: Giá từ 2.500.000 ₫/đêm, phòng sang trọng, diện tích lớn, phù hợp gia đình hoặc khách công tác cao cấp.
+## 4. Các hạng phòng & Tiện nghi chi tiết trong phòng
+- **Phòng VIP / Suite (Từ 2.500.000 đ/đêm):** Phòng sang trọng nhất khách sạn, diện tích lớn, phù hợp gia đình hoặc khách công tác cao cấp. Tiện nghi miễn phí trong phòng gồm:
+  + Bộ khăn tắm cotton cao cấp (được thay mới sạch sẽ mỗi ngày).
+  + Bộ đồ vệ sinh cá nhân chu đáo: kem đánh răng, bàn chải, dầu gội, sữa tắm, lược chải tóc.
+  + Bồn tắm nằm thư giãn view đẹp cao cấp ngâm mình.
+  + Áo choàng tắm sang trọng và máy sấy tóc công suất lớn.
+  + Ấm siêu tốc đun nước, minibar tủ lạnh mini, trà và cà phê miễn phí.
+  + Miễn phí 2 chai nước suối tinh khiết mỗi ngày, điều hòa 2 chiều và smart TV màn hình lớn.
+- **Phòng Deluxe (Từ 900.000 đ/đêm):** Không gian rộng rãi, thoáng mát, giường đôi êm ái, bàn làm việc, view đẹp. Trang bị sẵn khăn tắm sạch, bộ kem đánh răng bàn chải, dầu gội sữa tắm, máy sấy tóc và nước nóng lạnh.
+- **Phòng Standard (Từ 500.000 đ/đêm):** Phòng tiêu chuẩn ấm cúng cho 1-2 người, đầy đủ tiện nghi thiết yếu: máy lạnh, tivi, khăn tắm sạch, bộ kem đánh răng bàn chải, nước nóng lạnh.
+- **Dịch vụ tiện ích chọn thêm khi đặt phòng:** Khách có thể tùy chọn thêm dịch vụ khăn tắm bổ sung (20.000 đ/chiếc), nước ngọt (30.000 đ/lon), kem đánh răng bổ sung (15.000 đ) hoặc phần ăn sáng buffet (100.000 đ/người) ngay tại form Đặt phòng.
 
 ## 5. Chính sách đổi phòng, hủy phòng và đặt nhiều phòng
 - Đổi phòng: Khách hàng có thể tự thao tác đổi sang phòng trống khác ngay trong trang Lịch sử đặt phòng của mình nếu đơn chưa check-in.
@@ -35,4 +42,3 @@
 ## 7. Thông tin liên hệ
 - Hotline / Zalo hỗ trợ khách hàng (24/7): 0914 161 843
 - Email hỗ trợ: tranvandangbudop@gmail.com
-

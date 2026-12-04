@@ -853,7 +853,10 @@
                     return;
                 }
 
-                let botReply = data.reply || '';
+                let botReply = (data.reply || '')
+                    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+                    .replace(/\*(.+?)\*/g, '<i>$1</i>')
+                    .replace(/\n/g, '<br>');
                 const match = botReply.match(/KIEM_TRA_PHONG[:\s]*([^|\]]+)\|([^\]]+)/);
 
                 if (match) {
